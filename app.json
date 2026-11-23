@@ -1,0 +1,198 @@
+{
+  "id": "nl.intyme.aquaiot",
+  "name": {
+    "en": "Agua IoT Pellet Stoves",
+    "nl": "Agua IoT Pelletkachels"
+  },
+  "description": {
+    "en": "Connect your Nordic Fire 2.0 pellet stove",
+    "nl": "Koppel je Nordic Fire 2.0 pelletkachel"
+  },
+  "sdk": 3,
+  "version": "0.1.0",
+  "compatibility": ">=12.0.0",
+  "platforms": [
+    "local"
+  ],
+  "category": [
+    "climate"
+  ],
+  "permissions": [],
+  "author": {
+    "name": "M.G.B. Teutelink"
+  },
+  "capabilities": {
+    "stove_status": {
+      "title": {
+        "en": "Stove status",
+        "nl": "Kachelstatus"
+      },
+      "type": "string",
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "stove_power": {
+      "title": {
+        "en": "Power level",
+        "nl": "Vermogensstand"
+      },
+      "type": "number",
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
+    "stove_fan": {
+      "title": {
+        "en": "Front fan level",
+        "nl": "Ventilatorstand"
+      },
+      "type": "number",
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    }
+  },
+  "drivers": [
+    {
+      "id": "pellet-stove",
+      "name": {
+        "en": "Nordic Fire 2.0",
+        "nl": "Nordic Fire 2.0"
+      },
+      "class": "heater",
+      "connectivity": [
+        "cloud"
+      ],
+      "capabilities": [
+        "stove_status"
+      ],
+      "pair": [
+        {
+          "id": "login",
+          "template": "login_credentials",
+          "navigation": {
+            "next": "list_devices"
+          }
+        },
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "repair": [
+        {
+          "id": "login",
+          "template": "login_credentials",
+          "navigation": {
+            "next": "done"
+          }
+        },
+        {
+          "id": "done",
+          "template": "done"
+        }
+      ]
+    }
+  ],
+  "flow": {
+    "actions": [
+      {
+        "id": "set_power",
+        "title": {
+          "en": "Set power",
+          "nl": "Stel vermogen in"
+        },
+        "titleFormatted": {
+          "en": "Set power of [[device]] to [[level]]",
+          "nl": "Stel vermogen in op [[device]] naar [[level]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=stove_power"
+          },
+          {
+            "name": "level",
+            "type": "number",
+            "title": {
+              "en": "Level",
+              "nl": "Stand"
+            },
+            "min": 0,
+            "max": 255
+          }
+        ]
+      },
+      {
+        "id": "set_fan",
+        "title": {
+          "en": "Set front fan",
+          "nl": "Stel ventilator in"
+        },
+        "titleFormatted": {
+          "en": "Set front fan of [[device]] to [[level]]",
+          "nl": "Stel ventilator in op [[device]] naar [[level]]"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=stove_fan"
+          },
+          {
+            "name": "level",
+            "type": "number",
+            "title": {
+              "en": "Level",
+              "nl": "Stand"
+            },
+            "min": 0,
+            "max": 255
+          }
+        ]
+      }
+    ],
+    "triggers": [
+      {
+        "id": "status_changed",
+        "title": {
+          "en": "The stove status changed",
+          "nl": "De kachelstatus is veranderd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "status",
+            "type": "string",
+            "title": {
+              "en": "Status",
+              "nl": "Status"
+            },
+            "example": "OFF"
+          }
+        ]
+      }
+    ]
+  }
+}

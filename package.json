@@ -1,0 +1,8 @@
+{
+  "name": "nl.intyme.aquaiot",
+  "version": "0.1.0",
+  "private": true,
+  "main": "app.js",
+  "engines": {"node": ">=18"},
+  "dependencies": {"micronova-agua-iot": "github:mteutelink/micronova-agua-iot#021ced3f193013533aac25cb0ccccbb83c38745b"}
+}
