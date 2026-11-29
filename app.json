@@ -341,8 +341,8 @@
     },
     "stove_fan": {
       "title": {
-        "en": "Set fan speed",
-        "nl": "Ventilatorstand instellen"
+        "en": "Fan",
+        "nl": "Ventilator"
       },
       "type": "number",
       "getable": true,
@@ -351,12 +351,12 @@
       "min": 0,
       "max": 10,
       "step": 1,
-      "icon": "/assets/icons/fan.svg"
+      "icon": "/assets/icons/fan-adjust.svg"
     },
     "stove_fan_channel_1": {
       "title": {
-        "en": "Fan channel 1",
-        "nl": "Ventilatorkanaal 1"
+        "en": "Fan",
+        "nl": "Ventilator"
       },
       "type": "number",
       "getable": true,
@@ -365,7 +365,7 @@
       "min": 0,
       "max": 10,
       "step": 1,
-      "icon": "/assets/icons/fan.svg"
+      "icon": "/assets/icons/fan-adjust.svg"
     },
     "stove_fan_channel_2": {
       "title": {
@@ -379,7 +379,7 @@
       "min": 0,
       "max": 10,
       "step": 1,
-      "icon": "/assets/icons/fan.svg"
+      "icon": "/assets/icons/fan-adjust.svg"
     },
     "stove_fan_mode": {
       "type": "string",
@@ -426,8 +426,8 @@
     },
     "stove_power": {
       "title": {
-        "en": "Set heating power",
-        "nl": "Verwarmingsvermogen instellen"
+        "en": "Power",
+        "nl": "Vermogen"
       },
       "type": "number",
       "getable": true,
@@ -436,7 +436,7 @@
       "min": 0,
       "max": 10,
       "step": 1,
-      "icon": "/assets/icons/flame.svg"
+      "icon": "/assets/icons/flame-adjust.svg"
     },
     "stove_power_display": {
       "title": {

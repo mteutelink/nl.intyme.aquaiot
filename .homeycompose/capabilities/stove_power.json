@@ -1,7 +1,7 @@
 {
   "title": {
-    "en": "Set heating power",
-    "nl": "Verwarmingsvermogen instellen"
+    "en": "Power",
+    "nl": "Vermogen"
   },
   "type": "number",
   "getable": true,
@@ -10,5 +10,5 @@
   "min": 0,
   "max": 10,
   "step": 1,
-  "icon": "/assets/icons/flame.svg"
+  "icon": "/assets/icons/flame-adjust.svg"
 }
