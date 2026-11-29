@@ -340,6 +340,32 @@
       "max": 10,
       "step": 1
     },
+    "stove_fan_channel_1": {
+      "title": {
+        "en": "Fan channel 1",
+        "nl": "Ventilatorkanaal 1"
+      },
+      "type": "number",
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
+    "stove_fan_channel_2": {
+      "title": {
+        "en": "Fan channel 2",
+        "nl": "Ventilatorkanaal 2"
+      },
+      "type": "number",
+      "getable": true,
+      "setable": true,
+      "uiComponent": "slider",
+      "min": 0,
+      "max": 10,
+      "step": 1
+    },
     "stove_fan_mode": {
       "type": "string",
       "title": {

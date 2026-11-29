@@ -1,0 +1,13 @@
+{
+  "title": {
+    "en": "Fan channel 2",
+    "nl": "Ventilatorkanaal 2"
+  },
+  "type": "number",
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "min": 0,
+  "max": 10,
+  "step": 1
+}

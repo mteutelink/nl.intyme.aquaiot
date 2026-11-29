@@ -91,13 +91,14 @@ module.exports = class StoveDevice extends Homey.Device {
       await this.setCapabilityValue('alarm_generic',enabled===false ? false : enabled===null || value===null ? null : value!==0);
     }
     await this.updateStandby(stove);
+    await this.updateFanChannels(stove);
     const power = features.read(stove, 'power_set');
     if (await this.ensure('stove_power_display', stove.supports('power_set'))) {
       await this.setCapabilityValue('stove_power_display', power === null ? null : this.homey.__('power_level', {level: power}));
     }
     if (!this.controlsReported) {
       const names = Object.keys(stove.getCapabilities());
-      for (const [cap, pattern] of Object.entries({stove_power:/power/,stove_fan:/vent|fan/,stove_standby_button:/stand.?by/})) {
+      for (const [cap, pattern] of Object.entries({stove_power:/power/,stove_fan:/vent|fan|canalization/,stove_standby_button:/stand.?by/})) {
         if (this.hasCapability(cap)) continue;
         const candidates = names.filter(key => pattern.test(key)).map(key => {
           const reg = stove.getRegister(key);
@@ -114,6 +115,21 @@ module.exports = class StoveDevice extends Homey.Device {
       await this.homey.flow.getDeviceTriggerCard('status_changed').trigger(this,{status});
     }
     this.lastStatus = status;
+  }
+  async updateFanChannels(stove) {
+    for (const channel of [1, 2]) {
+      const cap = `stove_fan_channel_${channel}`;
+      const key = `canalization_${channel}_set`;
+      const register = stove.getRegister(key);
+      const min = register?.set_min;
+      const max = register?.set_max;
+      const supported = stove.canWrite(key) && stove.getEnabled(key) === true &&
+        Number.isFinite(min) && Number.isFinite(max) && min < max;
+      if (!await this.ensure(cap, supported)) continue;
+      await this.setCapabilityOptions(cap, {min, max, step: register.step || 1});
+      this.registerCapabilityListener(cap, value => this.write(key, value));
+      await this.setCapabilityValue(cap, stove.getValue(key));
+    }
   }
   async updateStandby(stove) {
     const key = 'standby_set';
