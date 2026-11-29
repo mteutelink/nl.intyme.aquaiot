@@ -1,0 +1,45 @@
+{
+  "title": {
+    "en": "A stove value changed",
+    "nl": "Een kachelwaarde is veranderd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=pellet-stove"
+    },
+    {
+      "name": "register",
+      "type": "autocomplete",
+      "title": {
+        "en": "Stove function",
+        "nl": "Kachelfunctie"
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "Value",
+        "nl": "Waarde"
+      },
+      "example": 3
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "title": {
+        "en": "Description",
+        "nl": "Omschrijving"
+      },
+      "example": "Auto"
+    }
+  ],
+  "titleFormatted": {
+    "en": "[[register]] changed",
+    "nl": "[[register]] is veranderd"
+  }
+}

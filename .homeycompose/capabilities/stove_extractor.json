@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Exhaust fan speed",
+    "nl": "Toerental rookgasventilator"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true
+}

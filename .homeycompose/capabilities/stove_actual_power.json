@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Actual power level",
+    "nl": "Actuele vermogensstand"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true
+}

@@ -1,0 +1,33 @@
+{
+  "title": {
+    "en": "Set a stove function",
+    "nl": "Stel een kachelfunctie in"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=pellet-stove"
+    },
+    {
+      "name": "register",
+      "type": "autocomplete",
+      "title": {
+        "en": "Stove function",
+        "nl": "Kachelfunctie"
+      }
+    },
+    {
+      "name": "value",
+      "type": "text",
+      "title": {
+        "en": "Value or option label",
+        "nl": "Waarde of keuzenaam"
+      }
+    }
+  ],
+  "titleFormatted": {
+    "en": "Set [[register]] to [[value]]",
+    "nl": "Stel [[register]] in op [[value]]"
+  }
+}

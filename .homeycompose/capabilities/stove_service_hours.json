@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Service hours",
+    "nl": "Service-uren"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true
+}

@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Pellet level",
+    "nl": "Pelletniveau"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true
+}

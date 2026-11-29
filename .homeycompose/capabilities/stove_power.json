@@ -1,0 +1,13 @@
+{
+  "title": {
+    "en": "Power level",
+    "nl": "Vermogensstand"
+  },
+  "type": "number",
+  "getable": true,
+  "setable": true,
+  "uiComponent": "slider",
+  "min": 0,
+  "max": 10,
+  "step": 1
+}

@@ -1,0 +1,10 @@
+{
+  "title": {
+    "en": "Stove status",
+    "nl": "Kachelstatus"
+  },
+  "type": "string",
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

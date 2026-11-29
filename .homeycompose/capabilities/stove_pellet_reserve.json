@@ -1,0 +1,10 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Pellet reserve",
+    "nl": "Pelletreserve"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

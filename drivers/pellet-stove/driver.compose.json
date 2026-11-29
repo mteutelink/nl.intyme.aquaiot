@@ -1,0 +1,51 @@
+{
+  "name": {
+    "en": "Nordic Fire 2.0",
+    "nl": "Nordic Fire 2.0"
+  },
+  "class": "heater",
+  "connectivity": [
+    "cloud"
+  ],
+  "capabilities": [
+    "stove_status"
+  ],
+  "pair": [
+    {
+      "id": "login",
+      "template": "login_credentials",
+      "navigation": {
+        "next": "list_devices"
+      }
+    },
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ],
+  "repair": [
+    {
+      "id": "login",
+      "template": "login_credentials",
+      "navigation": {
+        "next": "done"
+      }
+    },
+    {
+      "id": "done",
+      "template": "done"
+    }
+  ],
+  "images": {
+    "small": "/drivers/pellet-stove/assets/images/small.png",
+    "large": "/drivers/pellet-stove/assets/images/large.png",
+    "xlarge": "/drivers/pellet-stove/assets/images/xlarge.png"
+  }
+}

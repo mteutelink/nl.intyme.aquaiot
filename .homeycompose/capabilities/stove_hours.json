@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Total operating hours",
+    "nl": "Totale draaiuren"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true
+}

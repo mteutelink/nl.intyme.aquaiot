@@ -1,0 +1,10 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Front fan mode",
+    "nl": "Voorventilatormodus"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

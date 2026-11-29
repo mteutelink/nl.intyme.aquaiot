@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Draft pressure",
+    "nl": "Trekdruk"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true
+}

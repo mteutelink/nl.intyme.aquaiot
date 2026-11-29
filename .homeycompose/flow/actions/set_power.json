@@ -1,0 +1,27 @@
+{
+  "title": {
+    "en": "Set power",
+    "nl": "Stel vermogen in"
+  },
+  "titleFormatted": {
+    "en": "Set power to [[level]]",
+    "nl": "Stel vermogen in op [[level]]"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=pellet-stove&capabilities=stove_power"
+    },
+    {
+      "name": "level",
+      "type": "number",
+      "title": {
+        "en": "Level",
+        "nl": "Stand"
+      },
+      "min": 0,
+      "max": 255
+    }
+  ]
+}

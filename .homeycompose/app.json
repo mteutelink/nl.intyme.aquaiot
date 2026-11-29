@@ -1,0 +1,28 @@
+{
+  "id": "nl.intyme.aquaiot",
+  "name": {
+    "en": "Agua IoT Pellet Stoves",
+    "nl": "Agua IoT Pelletkachels"
+  },
+  "description": {
+    "en": "Connect your Nordic Fire 2.0 pellet stove",
+    "nl": "Koppel je Nordic Fire 2.0 pelletkachel"
+  },
+  "sdk": 3,
+  "version": "0.1.0",
+  "compatibility": ">=12.0.0",
+  "platforms": [
+    "local"
+  ],
+  "category": [
+    "climate"
+  ],
+  "permissions": [],
+  "author": {
+    "name": "M.G.B. Teutelink"
+  },
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png"
+  }
+}
