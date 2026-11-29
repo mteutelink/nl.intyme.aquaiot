@@ -29,17 +29,23 @@ module.exports = class StoveDevice extends Homey.Device {
   }
   async poll(generation) {
     if (generation !== this.generation) return;
+    let stage = 'kachel zoeken';
     try {
       const stove = this.stove ?? await this.findStove();
+      stage = 'kachel uitlezen';
       await stove.refresh();
       if (generation !== this.generation) return;
-      await this.updateCapabilities(stove);
+      stage = 'Homey-waardes bijwerken';
       this.stove = stove;
+      await this.updateCapabilities(stove);
       await this.setAvailable();
-    } catch {
+    } catch (error) {
       if (generation !== this.generation) return;
-      this.stove = undefined;
-      await this.setUnavailable('Kachel onbereikbaar. Controleer de wifi of herstel de koppeling.');
+      if (stage !== 'Homey-waardes bijwerken') this.stove = undefined;
+      const message = error instanceof Error ? error.message : 'Onbekende fout';
+      const cause = error?.cause?.code;
+      this.error(`[${stage}] ${message}${cause ? ` (${cause})` : ''}`);
+      await this.setUnavailable(`${stage}: ${message}`);
     } finally {
       this.schedule(generation,60000);
     }
