@@ -117,8 +117,8 @@
           "nl": "Stel vermogen in"
         },
         "titleFormatted": {
-          "en": "Set power of [[device]] to [[level]]",
-          "nl": "Stel vermogen in op [[device]] naar [[level]]"
+          "en": "Set power to [[level]]",
+          "nl": "Stel vermogen in op [[level]]"
         },
         "args": [
           {
@@ -145,8 +145,8 @@
           "nl": "Stel ventilator in"
         },
         "titleFormatted": {
-          "en": "Set front fan of [[device]] to [[level]]",
-          "nl": "Stel ventilator in op [[device]] naar [[level]]"
+          "en": "Set front fan to [[level]]",
+          "nl": "Stel ventilator in op [[level]]"
         },
         "args": [
           {
