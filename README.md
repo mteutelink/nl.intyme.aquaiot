@@ -7,3 +7,16 @@ Pair a stove using the same account as the Nordic Fire 2.0 app. Homey adds contr
 ## Development
 
 Install dependencies with `npm install`, validate with `homey app validate --level debug` and use `homey app install` from an authenticated Homey CLI. The initial hardware check is pairing and comparing readings with the Nordic Fire app before testing commands. Actual Ilvar 7 register coverage has yet to be verified.
+
+## Model-specific functions in Flows
+
+Use **Set a stove function** for settings supplied by your stove, including timers,
+weekly programs, fan modes and other supported controls. The chooser shows the
+register name and its values. Use a numeric value or, when available, its option
+label. Alarm reset requires an explicit option label. Combustion adjustments
+remain available for inspection, with no write action.
+
+Use **A stove value changed** or **A stove value matches** to monitor measurements,
+status, pellet reserve, alarms and service counters. Supported primary measurements
+also appear on the device. Register availability, units, limits and controls vary
+by model. Changes are detected on polling, roughly once per minute.

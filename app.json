@@ -57,6 +57,113 @@
       "min": 0,
       "max": 10,
       "step": 1
+    },
+    "stove_actual_power": {
+      "type": "number",
+      "title": {
+        "en": "Actual power level",
+        "nl": "Actuele vermogensstand"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "stove_pellet_level": {
+      "type": "number",
+      "title": {
+        "en": "Pellet level",
+        "nl": "Pelletniveau"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "stove_hours": {
+      "type": "number",
+      "title": {
+        "en": "Total operating hours",
+        "nl": "Totale draaiuren"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "stove_service_hours": {
+      "type": "number",
+      "title": {
+        "en": "Service hours",
+        "nl": "Service-uren"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "stove_extractor": {
+      "type": "number",
+      "title": {
+        "en": "Exhaust fan speed",
+        "nl": "Toerental rookgasventilator"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "stove_draft": {
+      "type": "number",
+      "title": {
+        "en": "Draft pressure",
+        "nl": "Trekdruk"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "stove_water_pressure": {
+      "type": "number",
+      "title": {
+        "en": "Water pressure",
+        "nl": "Waterdruk"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "stove_alarm_detail": {
+      "type": "string",
+      "title": {
+        "en": "Alarm details",
+        "nl": "Alarmdetails"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "stove_pellet_reserve": {
+      "type": "string",
+      "title": {
+        "en": "Pellet reserve",
+        "nl": "Pelletreserve"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
+    "stove_fan_mode": {
+      "type": "string",
+      "title": {
+        "en": "Front fan mode",
+        "nl": "Voorventilatormodus"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
     }
   },
   "drivers": [
@@ -165,6 +272,40 @@
             "max": 255
           }
         ]
+      },
+      {
+        "id": "set_register",
+        "title": {
+          "en": "Set a stove function",
+          "nl": "Stel een kachelfunctie in"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove"
+          },
+          {
+            "name": "register",
+            "type": "autocomplete",
+            "title": {
+              "en": "Stove function",
+              "nl": "Kachelfunctie"
+            }
+          },
+          {
+            "name": "value",
+            "type": "text",
+            "title": {
+              "en": "Value or option label",
+              "nl": "Waarde of keuzenaam"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "Set [[register]] to [[value]]",
+          "nl": "Stel [[register]] in op [[value]]"
+        }
       }
     ],
     "triggers": [
@@ -192,6 +333,88 @@
             "example": "OFF"
           }
         ]
+      },
+      {
+        "id": "register_changed",
+        "title": {
+          "en": "A stove value changed",
+          "nl": "Een kachelwaarde is veranderd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove"
+          },
+          {
+            "name": "register",
+            "type": "autocomplete",
+            "title": {
+              "en": "Stove function",
+              "nl": "Kachelfunctie"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Value",
+              "nl": "Waarde"
+            },
+            "example": 3
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "title": {
+              "en": "Description",
+              "nl": "Omschrijving"
+            },
+            "example": "Auto"
+          }
+        ],
+        "titleFormatted": {
+          "en": "[[register]] changed",
+          "nl": "[[register]] is veranderd"
+        }
+      }
+    ],
+    "conditions": [
+      {
+        "id": "register_equals",
+        "title": {
+          "en": "A stove value matches",
+          "nl": "Een kachelwaarde komt overeen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove"
+          },
+          {
+            "name": "register",
+            "type": "autocomplete",
+            "title": {
+              "en": "Stove function",
+              "nl": "Kachelfunctie"
+            }
+          },
+          {
+            "name": "value",
+            "type": "text",
+            "title": {
+              "en": "Value or option label",
+              "nl": "Waarde of keuzenaam"
+            }
+          }
+        ],
+        "titleFormatted": {
+          "en": "[[register]] !{{equals|does not equal}} [[value]]",
+          "nl": "[[register]] is !{{gelijk|ongelijk}} aan [[value]]"
+        }
       }
     ]
   }

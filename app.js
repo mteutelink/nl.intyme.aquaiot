@@ -9,6 +9,18 @@ module.exports = class AguaApp extends Homey.App {
     for (const [card,key] of [['set_power','power_set'],['set_fan','vent_front_set']]) {
       this.homey.flow.getActionCard(card).registerRunListener(({device,level}) => device.write(key,level));
     }
+    const flows = this.homey.flow;
+    const write = flows.getActionCard('set_register');
+    const equals = flows.getConditionCard('register_equals');
+    const changed = flows.getDeviceTriggerCard('register_changed');
+    for (const card of [write, equals, changed]) {
+      card.registerArgumentAutocompleteListener('register', (query, {device}) =>
+        device.registerChoices(query, card === write));
+    }
+    write.registerRunListener(({device, register, value}) => device.writeFeature(register.id, value));
+    equals.registerRunListener(({device, register, value}) => device.featureEquals(register.id, value));
+    changed.registerRunListener(({register}, state) => register.id === state.key);
+
   }
   createClient(credentials) {
     return new AguaClient({...credentials,writeBudgetStore:{
