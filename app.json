@@ -329,8 +329,8 @@
     },
     "stove_fan": {
       "title": {
-        "en": "Front fan level",
-        "nl": "Ventilatorstand"
+        "en": "Set fan speed",
+        "nl": "Ventilatorstand instellen"
       },
       "type": "number",
       "getable": true,
@@ -343,8 +343,8 @@
     "stove_fan_mode": {
       "type": "string",
       "title": {
-        "en": "Front fan mode",
-        "nl": "Voorventilatormodus"
+        "en": "Selected fan level",
+        "nl": "Ingestelde ventilatorstand"
       },
       "getable": true,
       "setable": false,

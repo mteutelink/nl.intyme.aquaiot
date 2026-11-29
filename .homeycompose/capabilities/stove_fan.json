@@ -1,7 +1,7 @@
 {
   "title": {
-    "en": "Front fan level",
-    "nl": "Ventilatorstand"
+    "en": "Set fan speed",
+    "nl": "Ventilatorstand instellen"
   },
   "type": "number",
   "getable": true,

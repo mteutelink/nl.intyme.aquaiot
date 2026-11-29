@@ -15,5 +15,7 @@
   "poll_failed": "Kachel kon niet worden bijgewerkt. Zie het app-logboek.",
   "power_level": "Stand __level__",
   "command_failed": "De opdracht aan de kachel is mislukt. Zie het app-logboek.",
-  "login_failed": "Inloggen bij Nordic Fire is mislukt. Zie het app-logboek."
+  "login_failed": "Inloggen bij Nordic Fire is mislukt. Zie het app-logboek.",
+  "fan_off": "Uit",
+  "fan_level": "Stand __level__"
 }

@@ -174,12 +174,20 @@ module.exports = class StoveDevice extends Homey.Device {
     for (const [cap, keys] of Object.entries({
       stove_alarm_detail:['alarms_get'],
       stove_pellet_reserve:['ris_pellet_ris_get'],
-      stove_fan_mode:['vent_front_set'],
+      stove_fan_mode:bindings.stove_fan,
     })) {
-      const key = keys.find(key => stove.supports(key));
-      if (await this.ensure(cap, Boolean(key))) {
-        await this.setCapabilityValue(cap, features.read(stove,key) === null ? null : stove.getDescription(key, this.registerLanguage()));
+      const candidates = keys.filter(key => stove.supports(key));
+      const key = candidates.find(key => cap === 'stove_fan_mode' && stove.canWrite(key) && stove.getValue(key) !== null) ??
+        candidates.find(key => cap === 'stove_fan_mode' && stove.canWrite(key)) ?? candidates[0];
+      if (!await this.ensure(cap, Boolean(key))) continue;
+      const value = features.read(stove,key);
+      let label = value === null ? null : stove.getDescription(key, this.registerLanguage());
+      if (cap === 'stove_fan_mode' && value !== null && label === String(value)) {
+        label = value === 0 && key !== 'fan_mode_set'
+          ? this.homey.__('fan_off')
+          : this.homey.__('fan_level', {level: value});
       }
+      await this.setCapabilityValue(cap, label);
     }
     const card = this.homey.flow.getDeviceTriggerCard('register_changed');
     const selected = new Set((await card.getArgumentValues(this)).map(({register}) => register?.id));

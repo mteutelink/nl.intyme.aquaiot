@@ -1,8 +1,8 @@
 {
   "type": "string",
   "title": {
-    "en": "Front fan mode",
-    "nl": "Voorventilatormodus"
+    "en": "Selected fan level",
+    "nl": "Ingestelde ventilatorstand"
   },
   "getable": true,
   "setable": false,
