@@ -1,0 +1,10 @@
+{
+  "title": {
+    "en": "Selected power level",
+    "nl": "Ingestelde vermogensstand"
+  },
+  "type": "string",
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

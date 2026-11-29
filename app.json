@@ -395,6 +395,16 @@
       "max": 10,
       "step": 1
     },
+    "stove_power_display": {
+      "title": {
+        "en": "Selected power level",
+        "nl": "Ingestelde vermogensstand"
+      },
+      "type": "string",
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
+    },
     "stove_service_hours": {
       "type": "number",
       "title": {
@@ -415,6 +425,32 @@
       "getable": true,
       "setable": true,
       "uiComponent": "toggle"
+    },
+    "stove_standby_mode": {
+      "title": {
+        "en": "When the room is warm",
+        "nl": "Als de kamer warm genoeg is"
+      },
+      "type": "enum",
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "modulate",
+          "title": {
+            "en": "Keep burning at low power",
+            "nl": "Op laag vermogen doorbranden"
+          }
+        },
+        {
+          "id": "auto_restart",
+          "title": {
+            "en": "Stop and restart automatically",
+            "nl": "Automatisch uitdoven en herstarten"
+          }
+        }
+      ]
     },
     "stove_status": {
       "title": {

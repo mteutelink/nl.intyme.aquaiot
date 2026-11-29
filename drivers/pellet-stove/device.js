@@ -91,9 +91,13 @@ module.exports = class StoveDevice extends Homey.Device {
       await this.setCapabilityValue('alarm_generic',enabled===false ? false : enabled===null || value===null ? null : value!==0);
     }
     await this.updateStandby(stove);
+    const power = features.read(stove, 'power_set');
+    if (await this.ensure('stove_power_display', stove.supports('power_set'))) {
+      await this.setCapabilityValue('stove_power_display', power === null ? null : `Stand ${power}`);
+    }
     if (!this.controlsReported) {
       const names = Object.keys(stove.getCapabilities());
-      for (const [cap, pattern] of Object.entries({stove_power:/power/,stove_fan:/vent|fan/,stove_standby:/stand.?by/})) {
+      for (const [cap, pattern] of Object.entries({stove_power:/power/,stove_fan:/vent|fan/,stove_standby_mode:/stand.?by/})) {
         if (this.hasCapability(cap)) continue;
         const candidates = names.filter(key => pattern.test(key)).map(key => {
           const reg = stove.getRegister(key);
@@ -120,10 +124,15 @@ module.exports = class StoveDevice extends Homey.Device {
     const on = binary('ON') ?? (plainBinary ? 1 : undefined);
     const off = binary('OFF') ?? (plainBinary ? 0 : undefined);
     const supported = stove.canWrite(key) && on !== undefined && off !== undefined && on !== off;
-    if (!await this.ensure('stove_standby', supported)) return;
-    this.registerCapabilityListener('stove_standby', value => this.write(key, value ? on : off));
+    await this.ensure('stove_standby', false);
+    if (!await this.ensure('stove_standby_mode', supported)) return;
+    this.registerCapabilityListener('stove_standby_mode', mode => {
+      if (mode === 'modulate') return this.write(key, off);
+      if (mode === 'auto_restart') return this.write(key, on);
+      throw Error('Onbekende stand-bymodus.');
+    });
     const value = features.read(stove, key);
-    await this.setCapabilityValue('stove_standby', value === on ? true : value === off ? false : null);
+    await this.setCapabilityValue('stove_standby_mode', value === on ? 'auto_restart' : value === off ? 'modulate' : null);
   }
   writeControl(capability, value) {
     return this.command(stove => {

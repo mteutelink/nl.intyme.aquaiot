@@ -1,0 +1,26 @@
+{
+  "title": {
+    "en": "When the room is warm",
+    "nl": "Als de kamer warm genoeg is"
+  },
+  "type": "enum",
+  "getable": true,
+  "setable": true,
+  "uiComponent": "picker",
+  "values": [
+    {
+      "id": "modulate",
+      "title": {
+        "en": "Keep burning at low power",
+        "nl": "Op laag vermogen doorbranden"
+      }
+    },
+    {
+      "id": "auto_restart",
+      "title": {
+        "en": "Stop and restart automatically",
+        "nl": "Automatisch uitdoven en herstarten"
+      }
+    }
+  ]
+}
