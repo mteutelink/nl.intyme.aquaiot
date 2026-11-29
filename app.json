@@ -418,7 +418,8 @@
         "en": "h",
         "nl": "u"
       },
-      "decimals": 0
+      "decimals": 0,
+      "icon": "/assets/icons/stopwatch.svg"
     },
     "stove_pellet_level": {
       "type": "number",
