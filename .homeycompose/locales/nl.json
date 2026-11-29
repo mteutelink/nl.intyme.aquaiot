@@ -20,5 +20,6 @@
   "fan_level": "Stand __level__",
   "standby_modulate": "Op laag vermogen doorbranden",
   "standby_auto_restart": "Automatisch uitdoven en herstarten",
-  "standby_unknown": "Stand-bymodus is nog onbekend."
+  "standby_unknown": "Stand-bymodus is nog onbekend.",
+  "eeprom_limit_reached": "De dagelijkse schrijflimiet voor deze kachel is bereikt. Probeer het na 00:00 UTC opnieuw."
 }
