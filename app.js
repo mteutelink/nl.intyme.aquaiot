@@ -22,18 +22,12 @@ module.exports = class AguaApp extends Homey.App {
     changed.registerRunListener(({register}, state) => register.id === state.key);
 
   }
-  createClient(credentials) {
-    return new AguaClient({...credentials,writeBudgetStore:{
-      get:async id => this.homey.settings.get('budget:'+id) ?? undefined,
-      set:async (id,budget) => {this.homey.settings.set('budget:'+id,budget);}
-    }});
-  }
   async signIn(username,password) {
     const email = username.trim().toLowerCase();
     const account = createHash('sha256').update(email).digest('hex');
     const previous = this.homey.settings.get('account:'+account);
     const credentials = {email,password,appId:previous?.appId ?? randomUUID()};
-    const client = this.createClient(credentials);
+    const client = new AguaClient(credentials);
     let devices;
     try { devices = await client.getDevices(); }
     catch (error) {
@@ -49,7 +43,7 @@ module.exports = class AguaApp extends Homey.App {
     if (!this.clients.has(account)) {
       const credentials = this.homey.settings.get('account:'+account);
       if (!credentials) throw Error(this.homey.__('repair_login'));
-      this.clients.set(account,this.createClient(credentials));
+      this.clients.set(account,new AguaClient(credentials));
     }
     return this.clients.get(account);
   }

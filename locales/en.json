@@ -20,6 +20,5 @@
   "fan_level": "Level __level__",
   "standby_modulate": "Keep burning at low power",
   "standby_auto_restart": "Stop and restart automatically",
-  "standby_unknown": "Standby mode is not known yet.",
-  "eeprom_limit_reached": "The daily write limit for this stove has been reached. Try again after 00:00 UTC."
+  "standby_unknown": "Standby mode is not known yet."
 }

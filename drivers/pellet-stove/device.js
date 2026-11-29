@@ -235,9 +235,6 @@ module.exports = class StoveDevice extends Homey.Device {
     try { return await action(); }
     catch (error) {
       this.error(error);
-      if (error?.message === 'Daily EEPROM write budget reached') {
-        throw Error(this.homey.__('eeprom_limit_reached'));
-      }
       throw Error(this.homey.__('command_failed'));
     }
   }
