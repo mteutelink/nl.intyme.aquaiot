@@ -6,5 +6,6 @@
   },
   "getable": true,
   "setable": false,
-  "uiComponent": "sensor"
+  "uiComponent": "sensor",
+  "icon": "/drivers/pellet-stove/assets/icon.svg"
 }
