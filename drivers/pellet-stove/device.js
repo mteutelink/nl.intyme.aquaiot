@@ -97,7 +97,7 @@ module.exports = class StoveDevice extends Homey.Device {
     }
     if (!this.controlsReported) {
       const names = Object.keys(stove.getCapabilities());
-      for (const [cap, pattern] of Object.entries({stove_power:/power/,stove_fan:/vent|fan/,stove_standby_mode:/stand.?by/})) {
+      for (const [cap, pattern] of Object.entries({stove_power:/power/,stove_fan:/vent|fan/,stove_standby_button:/stand.?by/})) {
         if (this.hasCapability(cap)) continue;
         const candidates = names.filter(key => pattern.test(key)).map(key => {
           const reg = stove.getRegister(key);
@@ -125,14 +125,18 @@ module.exports = class StoveDevice extends Homey.Device {
     const off = binary('OFF') ?? (plainBinary ? 0 : undefined);
     const supported = stove.canWrite(key) && on !== undefined && off !== undefined && on !== off;
     await this.ensure('stove_standby', false);
-    if (!await this.ensure('stove_standby_mode', supported)) return;
-    this.registerCapabilityListener('stove_standby_mode', mode => {
-      if (mode === 'modulate') return this.write(key, off);
-      if (mode === 'auto_restart') return this.write(key, on);
-      throw Error(this.homey.__('standby_invalid'));
-    });
+    await this.ensure('stove_standby_mode', false);
+    await this.ensure('stove_standby_display', supported);
+    if (!await this.ensure('stove_standby_button', supported)) return;
+    this.registerCapabilityListener('stove_standby_button', () => this.command(async current => {
+      await this.sendCommand(() => current.refresh());
+      const value = features.read(current, key);
+      if (value !== on && value !== off) throw Error(this.homey.__('standby_unknown'));
+      await this.sendCommand(() => current.setRegister(key, value === on ? off : on));
+    }));
     const value = features.read(stove, key);
-    await this.setCapabilityValue('stove_standby_mode', value === on ? 'auto_restart' : value === off ? 'modulate' : null);
+    const label = value === on ? 'standby_auto_restart' : value === off ? 'standby_modulate' : null;
+    await this.setCapabilityValue('stove_standby_display', label ? this.homey.__(label) : null);
   }
   writeControl(capability, value) {
     return this.command(stove => {
@@ -174,11 +178,11 @@ module.exports = class StoveDevice extends Homey.Device {
     for (const [cap, keys] of Object.entries({
       stove_alarm_detail:['alarms_get'],
       stove_pellet_reserve:['ris_pellet_ris_get'],
-      stove_fan_mode:bindings.stove_fan,
+      stove_fan_mode:[...bindings.stove_fan, 'vent_front_get', 'vent_front2_get'],
     })) {
       const candidates = keys.filter(key => stove.supports(key));
-      const key = candidates.find(key => cap === 'stove_fan_mode' && stove.canWrite(key) && stove.getValue(key) !== null) ??
-        candidates.find(key => cap === 'stove_fan_mode' && stove.canWrite(key)) ?? candidates[0];
+      const key = candidates.find(key => cap === 'stove_fan_mode' && stove.canWrite(key) && features.read(stove,key) !== null) ??
+        candidates.find(key => features.read(stove,key) !== null) ?? candidates[0];
       if (!await this.ensure(cap, Boolean(key))) continue;
       const value = features.read(stove,key);
       let label = value === null ? null : stove.getDescription(key, this.registerLanguage());

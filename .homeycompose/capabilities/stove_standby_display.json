@@ -1,0 +1,10 @@
+{
+  "title": {
+    "en": "Standby mode",
+    "nl": "Stand-bymodus"
+  },
+  "type": "string",
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

@@ -1,8 +1,8 @@
 {
   "type": "string",
   "title": {
-    "en": "Selected fan level",
-    "nl": "Ingestelde ventilatorstand"
+    "en": "Fan level",
+    "nl": "Ventilatorstand"
   },
   "getable": true,
   "setable": false,

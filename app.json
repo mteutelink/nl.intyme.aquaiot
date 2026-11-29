@@ -343,8 +343,8 @@
     "stove_fan_mode": {
       "type": "string",
       "title": {
-        "en": "Selected fan level",
-        "nl": "Ingestelde ventilatorstand"
+        "en": "Fan level",
+        "nl": "Ventilatorstand"
       },
       "getable": true,
       "setable": false,
@@ -425,6 +425,26 @@
       "getable": true,
       "setable": true,
       "uiComponent": "toggle"
+    },
+    "stove_standby_button": {
+      "title": {
+        "en": "Switch standby mode",
+        "nl": "Stand-bymodus wisselen"
+      },
+      "type": "boolean",
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button"
+    },
+    "stove_standby_display": {
+      "title": {
+        "en": "Standby mode",
+        "nl": "Stand-bymodus"
+      },
+      "type": "string",
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
     },
     "stove_standby_mode": {
       "title": {

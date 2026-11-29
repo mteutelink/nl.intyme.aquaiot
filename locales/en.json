@@ -17,5 +17,8 @@
   "command_failed": "The stove command failed. See the app log.",
   "login_failed": "Could not sign in to Nordic Fire. See the app log.",
   "fan_off": "Off",
-  "fan_level": "Level __level__"
+  "fan_level": "Level __level__",
+  "standby_modulate": "Keep burning at low power",
+  "standby_auto_restart": "Stop and restart automatically",
+  "standby_unknown": "Standby mode is not known yet."
 }

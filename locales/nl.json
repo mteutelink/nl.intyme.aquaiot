@@ -17,5 +17,8 @@
   "command_failed": "De opdracht aan de kachel is mislukt. Zie het app-logboek.",
   "login_failed": "Inloggen bij Nordic Fire is mislukt. Zie het app-logboek.",
   "fan_off": "Uit",
-  "fan_level": "Stand __level__"
+  "fan_level": "Stand __level__",
+  "standby_modulate": "Op laag vermogen doorbranden",
+  "standby_auto_restart": "Automatisch uitdoven en herstarten",
+  "standby_unknown": "Stand-bymodus is nog onbekend."
 }

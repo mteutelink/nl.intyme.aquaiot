@@ -1,0 +1,10 @@
+{
+  "title": {
+    "en": "Switch standby mode",
+    "nl": "Stand-bymodus wisselen"
+  },
+  "type": "boolean",
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button"
+}
