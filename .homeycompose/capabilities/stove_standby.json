@@ -1,7 +1,11 @@
 {
-  "title": {"en": "Standby", "nl": "Stand-by"},
+  "title": {
+    "en": "Standby",
+    "nl": "Stand-by"
+  },
   "type": "boolean",
   "getable": true,
   "setable": true,
-  "uiComponent": "toggle"
+  "uiComponent": "toggle",
+  "icon": "/assets/icons/standby.svg"
 }

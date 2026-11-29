@@ -9,5 +9,6 @@
   "uiComponent": "slider",
   "min": 0,
   "max": 10,
-  "step": 1
+  "step": 1,
+  "icon": "/assets/icons/flame.svg"
 }

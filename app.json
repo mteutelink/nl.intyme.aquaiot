@@ -280,6 +280,17 @@
         "large": "/drivers/pellet-stove/assets/images/large.png",
         "xlarge": "/drivers/pellet-stove/assets/images/xlarge.png"
       },
+      "capabilitiesOptions": {
+        "measure_temperature": {
+          "icon": "/assets/icons/room-temperature.svg"
+        },
+        "measure_temperature.fumes": {
+          "icon": "/assets/icons/fumes.svg"
+        },
+        "target_temperature": {
+          "icon": "/assets/icons/target-temperature.svg"
+        }
+      },
       "id": "pellet-stove"
     }
   ],
@@ -293,7 +304,8 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
-      "insights": true
+      "insights": true,
+      "icon": "/assets/icons/flame.svg"
     },
     "stove_alarm_detail": {
       "type": "string",
@@ -338,7 +350,8 @@
       "uiComponent": "slider",
       "min": 0,
       "max": 10,
-      "step": 1
+      "step": 1,
+      "icon": "/assets/icons/fan.svg"
     },
     "stove_fan_channel_1": {
       "title": {
@@ -351,7 +364,8 @@
       "uiComponent": "slider",
       "min": 0,
       "max": 10,
-      "step": 1
+      "step": 1,
+      "icon": "/assets/icons/fan.svg"
     },
     "stove_fan_channel_2": {
       "title": {
@@ -364,7 +378,8 @@
       "uiComponent": "slider",
       "min": 0,
       "max": 10,
-      "step": 1
+      "step": 1,
+      "icon": "/assets/icons/fan.svg"
     },
     "stove_fan_mode": {
       "type": "string",
@@ -374,7 +389,8 @@
       },
       "getable": true,
       "setable": false,
-      "uiComponent": "sensor"
+      "uiComponent": "sensor",
+      "icon": "/assets/icons/fan.svg"
     },
     "stove_hours": {
       "type": "number",
@@ -419,7 +435,8 @@
       "uiComponent": "slider",
       "min": 0,
       "max": 10,
-      "step": 1
+      "step": 1,
+      "icon": "/assets/icons/flame.svg"
     },
     "stove_power_display": {
       "title": {
@@ -429,7 +446,8 @@
       "type": "string",
       "getable": true,
       "setable": false,
-      "uiComponent": "sensor"
+      "uiComponent": "sensor",
+      "icon": "/assets/icons/flame.svg"
     },
     "stove_service_hours": {
       "type": "number",
@@ -450,7 +468,8 @@
       "type": "boolean",
       "getable": true,
       "setable": true,
-      "uiComponent": "toggle"
+      "uiComponent": "toggle",
+      "icon": "/assets/icons/standby.svg"
     },
     "stove_standby_button": {
       "title": {
@@ -460,7 +479,8 @@
       "type": "boolean",
       "getable": false,
       "setable": true,
-      "uiComponent": "button"
+      "uiComponent": "button",
+      "icon": "/assets/icons/standby.svg"
     },
     "stove_standby_display": {
       "title": {
@@ -470,7 +490,8 @@
       "type": "string",
       "getable": true,
       "setable": false,
-      "uiComponent": "sensor"
+      "uiComponent": "sensor",
+      "icon": "/assets/icons/standby.svg"
     },
     "stove_standby_mode": {
       "title": {
@@ -496,7 +517,8 @@
             "nl": "Automatisch uitdoven en herstarten"
           }
         }
-      ]
+      ],
+      "icon": "/assets/icons/standby.svg"
     },
     "stove_status": {
       "title": {

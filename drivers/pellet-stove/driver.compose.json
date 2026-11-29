@@ -47,5 +47,16 @@
     "small": "/drivers/pellet-stove/assets/images/small.png",
     "large": "/drivers/pellet-stove/assets/images/large.png",
     "xlarge": "/drivers/pellet-stove/assets/images/xlarge.png"
+  },
+  "capabilitiesOptions": {
+    "measure_temperature": {
+      "icon": "/assets/icons/room-temperature.svg"
+    },
+    "measure_temperature.fumes": {
+      "icon": "/assets/icons/fumes.svg"
+    },
+    "target_temperature": {
+      "icon": "/assets/icons/target-temperature.svg"
+    }
   }
 }

@@ -22,5 +22,6 @@
         "nl": "Automatisch uitdoven en herstarten"
       }
     }
-  ]
+  ],
+  "icon": "/assets/icons/standby.svg"
 }
