@@ -1,0 +1,19 @@
+{
+  "repair_login": "Sign in again using Repair device.",
+  "login_first": "Sign in first.",
+  "wrong_account": "This stove is not on this account.",
+  "not_found": "Stove not found.",
+  "standby_invalid": "Unknown standby mode.",
+  "unsupported": "The stove does not support this control.",
+  "not_writable": "This setting cannot be changed in Homey.",
+  "invalid_value": "Enter a valid value or option name.",
+  "reset_option": "Use the reset option supplied by the stove.",
+  "disconnected": "Stove is not connected.",
+  "stage_find": "Finding the stove",
+  "stage_read": "Reading the stove",
+  "stage_update": "Updating Homey values",
+  "poll_failed": "Could not update the stove. See the app log.",
+  "power_level": "Level __level__",
+  "command_failed": "The stove command failed. See the app log.",
+  "login_failed": "Could not sign in to Nordic Fire. See the app log."
+}

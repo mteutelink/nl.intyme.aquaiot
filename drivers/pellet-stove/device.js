@@ -30,23 +30,23 @@ module.exports = class StoveDevice extends Homey.Device {
   }
   async poll(generation) {
     if (generation !== this.generation) return;
-    let stage = 'kachel zoeken';
+    let stage = 'stage_find';
     try {
       const stove = this.stove ?? await this.findStove();
-      stage = 'kachel uitlezen';
+      stage = 'stage_read';
       await stove.refresh();
       if (generation !== this.generation) return;
-      stage = 'Homey-waardes bijwerken';
+      stage = 'stage_update';
       this.stove = stove;
       await this.updateCapabilities(stove);
       await this.setAvailable();
     } catch (error) {
       if (generation !== this.generation) return;
-      if (stage !== 'Homey-waardes bijwerken') this.stove = undefined;
+      if (stage !== 'stage_update') this.stove = undefined;
       const message = error instanceof Error ? error.message : 'Onbekende fout';
       const cause = error?.cause?.code;
-      this.error(`[${stage}] ${message}${cause ? ` (${cause})` : ''}`);
-      await this.setUnavailable(`${stage}: ${message}`);
+      this.error(`[${this.homey.__(stage)}] ${message}${cause ? ` (${cause})` : ''}`);
+      await this.setUnavailable(`${this.homey.__(stage)}: ${this.homey.__('poll_failed')}`);
     } finally {
       this.schedule(generation,60000);
     }
@@ -54,7 +54,7 @@ module.exports = class StoveDevice extends Homey.Device {
   async findStove() {
     const client = this.homey.app.getClient(this.getStoreValue('account'));
     const stove = (await client.getDevices()).find(({info}) => String(info.id_device)===this.getData().id);
-    if (!stove) throw Error('Kachel niet gevonden.');
+    if (!stove) throw Error(this.homey.__('not_found'));
     return stove;
   }
   async ensure(cap,supported) {
@@ -82,7 +82,7 @@ module.exports = class StoveDevice extends Homey.Device {
     }
     const labels = stove.getOptions('status_managed_get').map(o => o.description.trim().toUpperCase());
     if (await this.ensure('onoff',stove.canWrite('status_managed_get') && labels.includes('ON') && labels.includes('OFF'))) {
-      this.registerCapabilityListener('onoff',value => this.command(stove => stove.setOn(value)));
+      this.registerCapabilityListener('onoff',value => this.command(stove => this.sendCommand(() => stove.setOn(value))));
       await this.setCapabilityValue('onoff',stove.getOnState());
     }
     if (await this.ensure('alarm_generic',stove.supports('alarms_get'))) {
@@ -93,7 +93,7 @@ module.exports = class StoveDevice extends Homey.Device {
     await this.updateStandby(stove);
     const power = features.read(stove, 'power_set');
     if (await this.ensure('stove_power_display', stove.supports('power_set'))) {
-      await this.setCapabilityValue('stove_power_display', power === null ? null : `Stand ${power}`);
+      await this.setCapabilityValue('stove_power_display', power === null ? null : this.homey.__('power_level', {level: power}));
     }
     if (!this.controlsReported) {
       const names = Object.keys(stove.getCapabilities());
@@ -108,7 +108,7 @@ module.exports = class StoveDevice extends Homey.Device {
       this.controlsReported = true;
     }
     await this.updateFeatures(stove);
-    const status = stove.getDescription('status_get','NLD');
+    const status = stove.getDescription('status_get', this.registerLanguage());
     await this.setCapabilityValue('stove_status',status);
     if (status !== null && this.lastStatus != null && status !== this.lastStatus) {
       await this.homey.flow.getDeviceTriggerCard('status_changed').trigger(this,{status});
@@ -129,7 +129,7 @@ module.exports = class StoveDevice extends Homey.Device {
     this.registerCapabilityListener('stove_standby_mode', mode => {
       if (mode === 'modulate') return this.write(key, off);
       if (mode === 'auto_restart') return this.write(key, on);
-      throw Error('Onbekende stand-bymodus.');
+      throw Error(this.homey.__('standby_invalid'));
     });
     const value = features.read(stove, key);
     await this.setCapabilityValue('stove_standby_mode', value === on ? 'auto_restart' : value === off ? 'modulate' : null);
@@ -138,12 +138,15 @@ module.exports = class StoveDevice extends Homey.Device {
     return this.command(stove => {
       const candidates = bindings[capability].filter(key => stove.canWrite(key));
       const key = candidates.find(key => stove.getValue(key) !== null) ?? candidates[0];
-      if (!key) throw Error('Deze bediening wordt niet ondersteund door de kachel.');
-      return stove.setRegister(key, value);
+      if (!key) throw Error(this.homey.__('unsupported'));
+      return this.sendCommand(() => stove.setRegister(key, value));
     });
   }
+  registerLanguage() {
+    return this.homey.i18n.getLanguage() === 'nl' ? 'NLD' : 'ENG';
+  }
   registerChoices(query, write) {
-    return features.choices(this.stove, query, write);
+    return features.choices(this.stove, query, write, this.registerLanguage());
   }
   featureEquals(key, input) {
     if (!this.stove || features.read(this.stove,key) === null) return false;
@@ -153,14 +156,14 @@ module.exports = class StoveDevice extends Homey.Device {
   }
   async writeFeature(key, input) {
     return this.command(stove => {
-      if (!features.canSet(stove,key)) throw Error('Deze functie kan niet worden gewijzigd in Homey.');
+      if (!features.canSet(stove,key)) throw Error(this.homey.__('not_writable'));
       const text = String(input).trim();
       const options = [...stove.getOptions(key,'NLD'), ...stove.getOptions(key,'ENG')];
       const option = options.find(option => option.description.trim().toLowerCase() === text.toLowerCase());
       const value = option?.value ?? (text ? Number(text.replace(',','.')) : NaN);
-      if (!Number.isFinite(value)) throw Error('Kies een geldige waarde of keuzenaam.');
-      if (key === 'allarm_reset_set' && !option) throw Error('Gebruik de resetkeuze die de kachel aanbiedt.');
-      return stove.setRegister(key,value);
+      if (!Number.isFinite(value)) throw Error(this.homey.__('invalid_value'));
+      if (key === 'allarm_reset_set' && !option) throw Error(this.homey.__('reset_option'));
+      return this.sendCommand(() => stove.setRegister(key,value));
     });
   }
   async updateFeatures(stove) {
@@ -175,7 +178,7 @@ module.exports = class StoveDevice extends Homey.Device {
     })) {
       const key = keys.find(key => stove.supports(key));
       if (await this.ensure(cap, Boolean(key))) {
-        await this.setCapabilityValue(cap, features.read(stove,key) === null ? null : stove.getDescription(key,'NLD'));
+        await this.setCapabilityValue(cap, features.read(stove,key) === null ? null : stove.getDescription(key, this.registerLanguage()));
       }
     }
     const card = this.homey.flow.getDeviceTriggerCard('register_changed');
@@ -187,19 +190,26 @@ module.exports = class StoveDevice extends Homey.Device {
       const previous = this.featureValues.get(key);
       next.set(key,value);
       if (value !== null && previous != null && value !== previous) {
-        await card.trigger(this,{value,label:stove.getDescription(key,'NLD')},{key});
+        await card.trigger(this,{value,label:stove.getDescription(key, this.registerLanguage())},{key});
       }
     }
     this.featureValues = next;
   }
   async command(action) {
-    if (!this.stove) throw Error('Kachel niet verbonden.');
+    if (!this.stove) throw Error(this.homey.__('disconnected'));
     const generation = this.generation;
     try {await action(this.stove);}
     finally {this.schedule(generation,2000);}
     return true;
   }
-  write(key,value) {return this.command(stove => stove.setRegister(key,value));}
+  write(key,value) {return this.command(stove => this.sendCommand(() => stove.setRegister(key,value)));}
+  async sendCommand(action) {
+    try { return await action(); }
+    catch (error) {
+      this.error(error);
+      throw Error(this.homey.__('command_failed'));
+    }
+  }
   stop() {
     this.generation++;
     if (this.timer) this.homey.clearTimeout(this.timer);

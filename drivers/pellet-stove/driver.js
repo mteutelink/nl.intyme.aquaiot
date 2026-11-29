@@ -8,7 +8,7 @@ module.exports = class StoveDriver extends Homey.Driver {
       return true;
     });
     session.setHandler('list_devices',async () => {
-      if (!login) throw Error('Log eerst in.');
+      if (!login) throw Error(this.homey.__('login_first'));
       login.save();
       return login.devices.map(({info}) => ({name:info.name || 'Nordic Fire',
         data:{id:String(info.id_device)},store:{account:login.account}}));
@@ -18,7 +18,7 @@ module.exports = class StoveDriver extends Homey.Driver {
     session.setHandler('login',async ({username,password}) => {
       const login = await this.homey.app.signIn(username,password);
       if (!login.devices.some(({info}) => String(info.id_device)===device.getData().id)) {
-        throw Error('Deze kachel staat niet in dit account.');
+        throw Error(this.homey.__('wrong_account'));
       }
       login.save();
       await device.setStoreValue('account',login.account);

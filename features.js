@@ -14,16 +14,16 @@ const writable = /^(?:temp_(?:air\d*|water(?:_boiler|_puffer)?|h2o_(?:boiler|puf
 const canSet = (stove, key) => (writable.test(key) || key === 'eco_temp_stop') && stove.canWrite(key);
 const read = (stove, key) => stove.getEnabled(key) === true ? stove.getValue(key) : null;
 
-function choices(stove, query, write) {
+function choices(stove, query, write, language) {
   if (!stove) return [];
   return Object.keys(stove.getCapabilities())
     .filter(key => write ? canSet(stove, key) : !key.endsWith('_enable'))
     .flatMap(key => {
       const capability = stove.getRegister(key);
-      const options = write ? stove.getOptions(key, 'NLD') : [];
+      const options = write ? stove.getOptions(key, language) : [];
       const description = options.length
         ? options.map(({value, description}) => value + ' = ' + description).join(', ')
-        : write ? [capability.set_min, capability.set_max].join(' – ') : stove.getDescription(key, 'NLD');
+        : write ? [capability.set_min, capability.set_max].join(' – ') : stove.getDescription(key, language);
       const name = capability.reg_name_app || capability.reg_name || key;
       return [{id:key, name:String(name), description:[key,description].filter(Boolean).join(' · ')}];
     })

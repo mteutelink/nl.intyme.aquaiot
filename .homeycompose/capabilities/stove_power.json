@@ -1,7 +1,7 @@
 {
   "title": {
-    "en": "Power level",
-    "nl": "Vermogensstand"
+    "en": "Set heating power",
+    "nl": "Verwarmingsvermogen instellen"
   },
   "type": "number",
   "getable": true,

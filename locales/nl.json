@@ -1,0 +1,19 @@
+{
+  "repair_login": "Log opnieuw in via Apparaat repareren.",
+  "login_first": "Log eerst in.",
+  "wrong_account": "Deze kachel staat niet in dit account.",
+  "not_found": "Kachel niet gevonden.",
+  "standby_invalid": "Onbekende stand-bymodus.",
+  "unsupported": "Deze bediening wordt niet ondersteund door de kachel.",
+  "not_writable": "Deze functie kan niet worden gewijzigd in Homey.",
+  "invalid_value": "Kies een geldige waarde of keuzenaam.",
+  "reset_option": "Gebruik de resetkeuze die de kachel aanbiedt.",
+  "disconnected": "Kachel niet verbonden.",
+  "stage_find": "kachel zoeken",
+  "stage_read": "kachel uitlezen",
+  "stage_update": "Homey-waardes bijwerken",
+  "poll_failed": "Kachel kon niet worden bijgewerkt. Zie het app-logboek.",
+  "power_level": "Stand __level__",
+  "command_failed": "De opdracht aan de kachel is mislukt. Zie het app-logboek.",
+  "login_failed": "Inloggen bij Nordic Fire is mislukt. Zie het app-logboek."
+}

@@ -34,7 +34,12 @@ module.exports = class AguaApp extends Homey.App {
     const previous = this.homey.settings.get('account:'+account);
     const credentials = {email,password,appId:previous?.appId ?? randomUUID()};
     const client = this.createClient(credentials);
-    const devices = await client.getDevices();
+    let devices;
+    try { devices = await client.getDevices(); }
+    catch (error) {
+      this.error(error);
+      throw Error(this.homey.__('login_failed'));
+    }
     return {account,devices,save:() => {
       this.homey.settings.set('account:'+account,credentials);
       this.clients.set(account,client);
@@ -43,7 +48,7 @@ module.exports = class AguaApp extends Homey.App {
   getClient(account) {
     if (!this.clients.has(account)) {
       const credentials = this.homey.settings.get('account:'+account);
-      if (!credentials) throw Error('Log opnieuw in via Apparaat repareren.');
+      if (!credentials) throw Error(this.homey.__('repair_login'));
       this.clients.set(account,this.createClient(credentials));
     }
     return this.clients.get(account);
