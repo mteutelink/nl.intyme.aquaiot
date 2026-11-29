@@ -6,8 +6,8 @@ const {createHash,randomUUID} = require('node:crypto');
 module.exports = class AguaApp extends Homey.App {
   async onInit() {
     this.clients = new Map();
-    for (const [card,key] of [['set_power','power_set'],['set_fan','vent_front_set']]) {
-      this.homey.flow.getActionCard(card).registerRunListener(({device,level}) => device.write(key,level));
+    for (const [card,key] of [['set_power','stove_power'],['set_fan','stove_fan']]) {
+      this.homey.flow.getActionCard(card).registerRunListener(({device,level}) => device.writeControl(key,level));
     }
     const flows = this.homey.flow;
     const write = flows.getActionCard('set_register');

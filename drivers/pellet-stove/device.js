@@ -6,7 +6,7 @@ const bindings = {
   'measure_temperature.fumes':['temp_fumes_get','temp_gas_flue_get','temp_probe_k_get'],
   target_temperature:['temp_air_set'],
   stove_power:['power_set'],
-  stove_fan:['vent_front_set']
+  stove_fan:['vent_front_set','vent_front2_set','fan_mode_set']
 };
 const controls = new Set(['target_temperature','stove_power','stove_fan']);
 
@@ -20,6 +20,7 @@ module.exports = class StoveDevice extends Homey.Device {
     this.stove = undefined;
     this.lastStatus = undefined;
     this.featureValues = new Map();
+    this.controlsReported = false;
     await this.poll(this.generation);
   }
   schedule(generation,delay) {
@@ -63,10 +64,10 @@ module.exports = class StoveDevice extends Homey.Device {
   }
   async updateCapabilities(stove) {
     for (const [cap,keys] of Object.entries(bindings)) {
-      const key = keys.find(key => stove.supports(key) && stove.getValue(key)!==null) ??
-        keys.find(key => stove.supports(key));
       const writable = controls.has(cap);
-      if (!await this.ensure(cap,!!key && (!writable || stove.canWrite(key)))) continue;
+      const candidates = keys.filter(key => writable ? stove.canWrite(key) : stove.supports(key));
+      const key = candidates.find(key => stove.getValue(key) !== null) ?? candidates[0];
+      if (!await this.ensure(cap, Boolean(key))) continue;
       if (writable) {
         const {set_min:min,set_max:max,step} = stove.getRegister(key);
         if (Number.isFinite(min) && Number.isFinite(max) && min < max) {
@@ -89,6 +90,19 @@ module.exports = class StoveDevice extends Homey.Device {
       const value = stove.getValue('alarms_get');
       await this.setCapabilityValue('alarm_generic',enabled===false ? false : enabled===null || value===null ? null : value!==0);
     }
+    await this.updateStandby(stove);
+    if (!this.controlsReported) {
+      const names = Object.keys(stove.getCapabilities());
+      for (const [cap, pattern] of Object.entries({stove_power:/power/,stove_fan:/vent|fan/,stove_standby:/stand.?by/})) {
+        if (this.hasCapability(cap)) continue;
+        const candidates = names.filter(key => pattern.test(key)).map(key => {
+          const reg = stove.getRegister(key);
+          return key + ' (' + reg.reg_type + ', writable=' + stove.canWrite(key) + ')';
+        });
+        this.log(cap + ' niet beschikbaar. Registers: ' + (candidates.join(', ') || 'geen'));
+      }
+      this.controlsReported = true;
+    }
     await this.updateFeatures(stove);
     const status = stove.getDescription('status_get','NLD');
     await this.setCapabilityValue('stove_status',status);
@@ -96,6 +110,28 @@ module.exports = class StoveDevice extends Homey.Device {
       await this.homey.flow.getDeviceTriggerCard('status_changed').trigger(this,{status});
     }
     this.lastStatus = status;
+  }
+  async updateStandby(stove) {
+    const key = 'standby_set';
+    const options = stove.getOptions(key, 'ENG');
+    const binary = label => options.find(option => option.description.trim().toUpperCase() === label)?.value;
+    const register = stove.getRegister(key);
+    const plainBinary = options.length === 0 && register?.set_min === 0 && register?.set_max === 1;
+    const on = binary('ON') ?? (plainBinary ? 1 : undefined);
+    const off = binary('OFF') ?? (plainBinary ? 0 : undefined);
+    const supported = stove.canWrite(key) && on !== undefined && off !== undefined && on !== off;
+    if (!await this.ensure('stove_standby', supported)) return;
+    this.registerCapabilityListener('stove_standby', value => this.write(key, value ? on : off));
+    const value = features.read(stove, key);
+    await this.setCapabilityValue('stove_standby', value === on ? true : value === off ? false : null);
+  }
+  writeControl(capability, value) {
+    return this.command(stove => {
+      const candidates = bindings[capability].filter(key => stove.canWrite(key));
+      const key = candidates.find(key => stove.getValue(key) !== null) ?? candidates[0];
+      if (!key) throw Error('Deze bediening wordt niet ondersteund door de kachel.');
+      return stove.setRegister(key, value);
+    });
   }
   registerChoices(query, write) {
     return features.choices(this.stove, query, write);

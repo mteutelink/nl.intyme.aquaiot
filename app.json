@@ -406,6 +406,16 @@
       "uiComponent": "sensor",
       "insights": true
     },
+    "stove_standby": {
+      "title": {
+        "en": "Standby",
+        "nl": "Stand-by"
+      },
+      "type": "boolean",
+      "getable": true,
+      "setable": true,
+      "uiComponent": "toggle"
+    },
     "stove_status": {
       "title": {
         "en": "Stove status",
