@@ -403,6 +403,22 @@
       "uiComponent": "sensor",
       "insights": true
     },
+    "stove_partial_hours": {
+      "type": "number",
+      "title": {
+        "en": "Partial operating hours",
+        "nl": "Deeluren"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true,
+      "units": {
+        "en": "h",
+        "nl": "u"
+      },
+      "decimals": 0
+    },
     "stove_pellet_level": {
       "type": "number",
       "title": {

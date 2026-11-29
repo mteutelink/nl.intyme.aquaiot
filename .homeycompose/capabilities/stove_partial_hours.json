@@ -1,0 +1,16 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Partial operating hours",
+    "nl": "Deeluren"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true,
+  "units": {
+    "en": "h",
+    "nl": "u"
+  },
+  "decimals": 0
+}

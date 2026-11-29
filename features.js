@@ -4,6 +4,7 @@ const readings = {
   stove_actual_power: ['Actuele vermogensstand', 'Actual power level', ['real_power_get']],
   stove_pellet_level: ['Pelletniveau', 'Pellet level', ['pellet_level_get']],
   stove_hours: ['Totale draaiuren', 'Total operating hours', ['ore_lavoro_tot_get']],
+  stove_partial_hours: ['Deeluren', 'Partial operating hours', ['ore_lavoro_par_get']],
   stove_service_hours: ['Service-uren', 'Service hours', ['ore_service_get']],
   stove_extractor: ['Toerental rookgasventilator', 'Exhaust fan speed', ['giri_estrattore_get']],
   stove_draft: ['Trekdruk', 'Draft pressure', ['pascal_get']],
