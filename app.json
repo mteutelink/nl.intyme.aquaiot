@@ -544,7 +544,8 @@
       "type": "string",
       "getable": true,
       "setable": false,
-      "uiComponent": "sensor"
+      "uiComponent": "sensor",
+      "icon": "/drivers/pellet-stove/assets/icon.svg"
     },
     "stove_water_pressure": {
       "type": "number",
