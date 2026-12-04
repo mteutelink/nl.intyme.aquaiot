@@ -1,5 +1,6 @@
 'use strict';
 const Homey = require('homey');
+const createBluetoothStove = require('../../lib/HomeyBluetooth');
 const features = require('../../features');
 const bindings = {
   measure_temperature:['temp_air_get'],
@@ -15,9 +16,10 @@ module.exports = class StoveDevice extends Homey.Device {
     this.generation = 0;
     await this.reconnect();
   }
-  async reconnect() {
+  async reconnect(mode = this.getSetting('connection_mode'), verifiedStove) {
+    this.connectionMode = mode;
     this.generation++;
-    this.stove = undefined;
+    this.stove = verifiedStove;
     this.lastStatus = undefined;
     this.featureValues = new Map();
     this.controlsReported = false;
@@ -51,7 +53,39 @@ module.exports = class StoveDevice extends Homey.Device {
       this.schedule(generation,60000);
     }
   }
+  async onSettings({newSettings, changedKeys}) {
+    if (!changedKeys.includes('connection_mode')) return;
+    const mode = newSettings.connection_mode;
+    if (mode === 'cloud') return this.reconnect(mode);
+    if (mode !== 'bluetooth') throw Error(this.homey.__('ble_unsupported'));
+    const profile = this.getStoreValue('bluetoothProfile') ?? await this.fetchBluetoothProfile();
+    const stove = createBluetoothStove(this.homey, profile);
+    try {
+      const readings = await stove.refresh();
+      if (!Object.keys(readings).length) throw Error('Empty register map response');
+    } catch (error) {
+      this.error(error.message);
+      throw Error(this.homey.__('ble_verify') + ' ' + error.message);
+    }
+    await this.setStoreValue('bluetoothProfile', profile);
+    await this.reconnect(mode, stove);
+  }
+  async fetchBluetoothProfile() {
+    try {
+      const client = this.homey.app.getClient(this.getStoreValue('account'));
+      const cloudStove = await this.findCloudStove();
+      return await client.bluetoothProfile(cloudStove.info);
+    } catch {
+      throw Error(this.homey.__('ble_profile'));
+    }
+  }
   async findStove() {
+    if (this.connectionMode !== 'bluetooth') return this.findCloudStove();
+    const profile = this.getStoreValue('bluetoothProfile');
+    if (!profile || String(profile.info.id_device) !== this.getData().id) throw Error(this.homey.__('ble_profile'));
+    return createBluetoothStove(this.homey, profile);
+  }
+  async findCloudStove() {
     const client = this.homey.app.getClient(this.getStoreValue('account'));
     const stove = (await client.getDevices()).find(({info}) => String(info.id_device)===this.getData().id);
     if (!stove) throw Error(this.homey.__('not_found'));

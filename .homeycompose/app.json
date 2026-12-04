@@ -17,7 +17,9 @@
   "category": [
     "climate"
   ],
-  "permissions": [],
+  "permissions": [
+    "homey:wireless:ble"
+  ],
   "author": {
     "name": "M.G.B. Teutelink"
   },

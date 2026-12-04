@@ -18,7 +18,9 @@
   "category": [
     "climate"
   ],
-  "permissions": [],
+  "permissions": [
+    "homey:wireless:ble"
+  ],
   "author": {
     "name": "M.G.B. Teutelink"
   },
@@ -237,7 +239,8 @@
       },
       "class": "heater",
       "connectivity": [
-        "cloud"
+        "cloud",
+        "ble"
       ],
       "capabilities": [
         "stove_status"
@@ -291,7 +294,34 @@
           "icon": "/assets/icons/target-temperature.svg"
         }
       },
-      "id": "pellet-stove"
+      "id": "pellet-stove",
+      "settings": [
+        {
+          "id": "connection_mode",
+          "type": "dropdown",
+          "label": {
+            "nl": "Verbinding",
+            "en": "Connection"
+          },
+          "value": "cloud",
+          "values": [
+            {
+              "id": "cloud",
+              "label": {
+                "en": "Nordic Fire cloud",
+                "nl": "Nordic Fire-cloud"
+              }
+            },
+            {
+              "id": "bluetooth",
+              "label": {
+                "en": "Bluetooth (local)",
+                "nl": "Bluetooth (lokaal)"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "capabilities": {

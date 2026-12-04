@@ -20,3 +20,11 @@ Use **A stove value changed** or **A stove value matches** to monitor measuremen
 status, pellet reserve, alarms and service counters. Supported primary measurements
 also appear on the device. Register availability, units, limits and controls vary
 by model. Changes are detected on polling, roughly once per minute.
+
+### Bluetooth op Homey Pro (experimenteel)
+
+Koppel de kachel eerst zoals gebruikelijk met het Nordic Fire-account. Open de geavanceerde apparaatinstellingen en kies **Verbinding → Bluetooth (lokaal)**. Bij de eerste omschakeling haalt Homey de apparaatidentiteit, beveiligingscode en registerkaart via internet op. Homey accepteert Bluetooth na een geslaagde lokale uitlezing. Houd de Homey Pro binnen Bluetooth-bereik van de Navel-module.
+
+Homey bewaart de verbindingsgegevens per apparaat. Bij gebruik van Bluetooth gaan ook de bedieningsopdrachten lokaal, inclusief na een herstart. Bij verbindingsverlies probeert Homey bij de volgende peiling opnieuw te lezen. Kies **Nordic Fire-cloud** om terug te schakelen. De compatibiliteit met de firmware van de Ilvar 7 moet op de kachel worden getest.
+
+Protocolreferentie: [Micronova BLE](https://github.com/vincentwolsink/home_assistant_micronova_agua_iot/blob/master/docs/BLUETOOTH.md).

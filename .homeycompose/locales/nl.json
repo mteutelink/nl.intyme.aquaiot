@@ -20,5 +20,9 @@
   "fan_level": "Stand __level__",
   "standby_modulate": "Op laag vermogen doorbranden",
   "standby_auto_restart": "Automatisch uitdoven en herstarten",
-  "standby_unknown": "Stand-bymodus is nog onbekend."
+  "standby_unknown": "Stand-bymodus is nog onbekend.",
+  "ble_not_found": "Homey kon deze kachel niet in de buurt herkennen. Controleer het Bluetooth-bereik.",
+  "ble_unsupported": "Deze module biedt niet de verwachte Micronova Bluetooth-service.",
+  "ble_profile": "Ophalen van de Bluetooth-gegevens is mislukt. Controleer de Nordic Fire-verbinding.",
+  "ble_verify": "De Bluetooth-test is mislukt. Controleer de module en de afstand tot Homey."
 }
