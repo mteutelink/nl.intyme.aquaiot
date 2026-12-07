@@ -11,6 +11,18 @@ const bindings = {
 };
 const controls = new Set(['target_temperature','stove_power','stove_fan']);
 
+const registerTriggers = {
+  fan_speed_changed: ["canalization_1_set","vent_front_set","vent_front2_set","fan_mode_set"],
+  power_setting_changed: ["power_set"],
+  actual_power_changed: features.readings['stove_actual_power'][2],
+  room_temperature_changed: bindings['measure_temperature'],
+  target_temperature_changed: bindings['target_temperature'],
+  flue_temperature_changed: bindings['measure_temperature.fumes'],
+  standby_changed: ["standby_set"],
+  alarm_code_changed: ["alarms_get"],
+  partial_hours_changed: features.readings['stove_partial_hours'][2],
+};
+
 module.exports = class StoveDevice extends Homey.Device {
   async onInit() {
     this.generation = 0;
@@ -23,6 +35,7 @@ module.exports = class StoveDevice extends Homey.Device {
     this.activeTransport = verifiedStove ? 'bluetooth' : undefined;
     this.lastStatus = undefined;
     this.featureValues = new Map();
+    this.triggerValues = new Map();
     this.controlsReported = false;
     await this.poll(this.generation);
   }
@@ -267,6 +280,7 @@ module.exports = class StoveDevice extends Homey.Device {
       }
       await this.setCapabilityValue(cap, label);
     }
+    await this.triggerRegisterChanges(stove);
     const card = this.homey.flow.getDeviceTriggerCard('register_changed');
     const selected = new Set((await card.getArgumentValues(this)).map(({register}) => register?.id));
     const next = new Map();
@@ -280,6 +294,19 @@ module.exports = class StoveDevice extends Homey.Device {
       }
     }
     this.featureValues = next;
+  }
+  async triggerRegisterChanges(stove) {
+    for (const [id, keys] of Object.entries(registerTriggers)) {
+      const key = keys.find(candidate => features.read(stove, candidate) !== null);
+      const value = key ? stove.getValue(key) : null;
+      const previous = this.triggerValues.get(id);
+      this.triggerValues.set(id, {key, value});
+      if (value === null || previous?.key !== key || previous.value === value) continue;
+      await this.homey.flow.getDeviceTriggerCard(id).trigger(this, {
+        value,
+        label: stove.getDescription(key, this.registerLanguage()),
+      });
+    }
   }
   async command(action) {
     if (!this.stove) throw Error(this.homey.__('disconnected'));

@@ -32,6 +32,210 @@
     "triggers": [
       {
         "title": {
+          "en": "Actual power changed",
+          "nl": "Actueel vermogen is veranderd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=stove_actual_power"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Value",
+              "nl": "Waarde"
+            },
+            "example": 3
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "title": {
+              "en": "Description",
+              "nl": "Omschrijving"
+            },
+            "example": "Auto"
+          }
+        ],
+        "id": "actual_power_changed"
+      },
+      {
+        "title": {
+          "en": "Alarm code changed",
+          "nl": "Alarmcode is veranderd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=stove_alarm_detail"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Value",
+              "nl": "Waarde"
+            },
+            "example": 3
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "title": {
+              "en": "Description",
+              "nl": "Omschrijving"
+            },
+            "example": "Auto"
+          }
+        ],
+        "id": "alarm_code_changed"
+      },
+      {
+        "title": {
+          "en": "Fan speed changed",
+          "nl": "Ventilatorstand is veranderd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Value",
+              "nl": "Waarde"
+            },
+            "example": 3
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "title": {
+              "en": "Description",
+              "nl": "Omschrijving"
+            },
+            "example": "Auto"
+          }
+        ],
+        "id": "fan_speed_changed"
+      },
+      {
+        "title": {
+          "en": "Flue gas temperature changed",
+          "nl": "Rookgastemperatuur is veranderd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=measure_temperature.fumes"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Value",
+              "nl": "Waarde"
+            },
+            "example": 3
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "title": {
+              "en": "Description",
+              "nl": "Omschrijving"
+            },
+            "example": "Auto"
+          }
+        ],
+        "id": "flue_temperature_changed"
+      },
+      {
+        "title": {
+          "en": "Partial operating hours changed",
+          "nl": "Deeluren is veranderd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=stove_partial_hours"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Value",
+              "nl": "Waarde"
+            },
+            "example": 3
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "title": {
+              "en": "Description",
+              "nl": "Omschrijving"
+            },
+            "example": "Auto"
+          }
+        ],
+        "id": "partial_hours_changed"
+      },
+      {
+        "title": {
+          "en": "Set power changed",
+          "nl": "Ingesteld vermogen is veranderd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=stove_power_display"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Value",
+              "nl": "Waarde"
+            },
+            "example": 3
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "title": {
+              "en": "Description",
+              "nl": "Omschrijving"
+            },
+            "example": "Auto"
+          }
+        ],
+        "id": "power_setting_changed"
+      },
+      {
+        "title": {
           "en": "A stove value changed",
           "nl": "Een kachelwaarde is veranderd"
         },
@@ -78,6 +282,74 @@
       },
       {
         "title": {
+          "en": "Room temperature changed",
+          "nl": "Kamertemperatuur is veranderd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=measure_temperature"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Value",
+              "nl": "Waarde"
+            },
+            "example": 3
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "title": {
+              "en": "Description",
+              "nl": "Omschrijving"
+            },
+            "example": "Auto"
+          }
+        ],
+        "id": "room_temperature_changed"
+      },
+      {
+        "title": {
+          "en": "Standby mode changed",
+          "nl": "Stand-bymodus is veranderd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=stove_standby_display"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Value",
+              "nl": "Waarde"
+            },
+            "example": 3
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "title": {
+              "en": "Description",
+              "nl": "Omschrijving"
+            },
+            "example": "Auto"
+          }
+        ],
+        "id": "standby_changed"
+      },
+      {
+        "title": {
           "en": "The stove status changed",
           "nl": "De kachelstatus is veranderd"
         },
@@ -100,6 +372,40 @@
           }
         ],
         "id": "status_changed"
+      },
+      {
+        "title": {
+          "en": "Target room temperature changed",
+          "nl": "Gewenste kamertemperatuur is veranderd"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=target_temperature"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Value",
+              "nl": "Waarde"
+            },
+            "example": 3
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "title": {
+              "en": "Description",
+              "nl": "Omschrijving"
+            },
+            "example": "Auto"
+          }
+        ],
+        "id": "target_temperature_changed"
       }
     ],
     "conditions": [

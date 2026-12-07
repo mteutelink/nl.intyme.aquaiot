@@ -1,0 +1,33 @@
+{
+  "title": {
+    "en": "Partial operating hours changed",
+    "nl": "Deeluren is veranderd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=pellet-stove&capabilities=stove_partial_hours"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "Value",
+        "nl": "Waarde"
+      },
+      "example": 3
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "title": {
+        "en": "Description",
+        "nl": "Omschrijving"
+      },
+      "example": "Auto"
+    }
+  ]
+}

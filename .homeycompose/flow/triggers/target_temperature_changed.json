@@ -1,0 +1,33 @@
+{
+  "title": {
+    "en": "Target room temperature changed",
+    "nl": "Gewenste kamertemperatuur is veranderd"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=pellet-stove&capabilities=target_temperature"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "value",
+      "type": "number",
+      "title": {
+        "en": "Value",
+        "nl": "Waarde"
+      },
+      "example": 3
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "title": {
+        "en": "Description",
+        "nl": "Omschrijving"
+      },
+      "example": "Auto"
+    }
+  ]
+}
