@@ -303,8 +303,15 @@
             "nl": "Verbinding",
             "en": "Connection"
           },
-          "value": "bluetooth",
+          "value": "auto",
           "values": [
+            {
+              "id": "auto",
+              "label": {
+                "nl": "Automatisch (Bluetooth eerst)",
+                "en": "Automatic (Bluetooth first)"
+              }
+            },
             {
               "id": "cloud",
               "label": {

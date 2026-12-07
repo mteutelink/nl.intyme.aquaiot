@@ -16,10 +16,11 @@ module.exports = class StoveDevice extends Homey.Device {
     this.generation = 0;
     await this.reconnect();
   }
-  async reconnect(mode = this.getSetting('connection_mode') ?? 'bluetooth', verifiedStove) {
+  async reconnect(mode = this.getSetting('connection_mode') ?? 'auto', verifiedStove) {
     this.connectionMode = mode;
     this.generation++;
     this.stove = verifiedStove;
+    this.activeTransport = verifiedStove ? 'bluetooth' : undefined;
     this.lastStatus = undefined;
     this.featureValues = new Map();
     this.controlsReported = false;
@@ -32,14 +33,15 @@ module.exports = class StoveDevice extends Homey.Device {
   }
   async poll(generation) {
     if (generation !== this.generation) return;
-    let stage = 'stage_find';
+    let stage = 'stage_read';
     try {
-      const stove = this.stove ?? await this.findStove();
-      stage = 'stage_read';
-      await stove.refresh();
+      const {stove, transport} = await this.readStove(generation);
+      if (!stove) return;
       if (generation !== this.generation) return;
       stage = 'stage_update';
       this.stove = stove;
+      if (transport !== this.activeTransport) this.log('Stove connection: ' + transport);
+      this.activeTransport = transport;
       await this.updateCapabilities(stove);
       await this.setAvailable();
     } catch (error) {
@@ -56,7 +58,7 @@ module.exports = class StoveDevice extends Homey.Device {
   async onSettings({newSettings, changedKeys}) {
     if (!changedKeys.includes('connection_mode')) return;
     const mode = newSettings.connection_mode;
-    if (mode === 'cloud') return this.reconnect(mode);
+    if (mode === 'cloud' || mode === 'auto') return this.reconnect(mode);
     if (mode !== 'bluetooth') throw Error(this.homey.__('ble_unsupported'));
     const profile = this.getStoreValue('bluetoothProfile') ?? await this.fetchBluetoothProfile();
     const stove = createBluetoothStove(this.homey, profile);
@@ -79,8 +81,27 @@ module.exports = class StoveDevice extends Homey.Device {
       throw Error(this.homey.__('ble_profile'));
     }
   }
-  async findStove() {
-    if (this.connectionMode === 'cloud') return this.findCloudStove();
+  async readStove(generation) {
+    const mode = this.connectionMode;
+    if (mode !== 'cloud') {
+      try {
+        const stove = this.activeTransport === 'bluetooth' && this.stove
+          ? this.stove : await this.findBluetoothStove();
+        const readings = await stove.refresh();
+        if (!Object.keys(readings).length) throw Error('Empty Bluetooth readings');
+        return {stove, transport: 'bluetooth'};
+      } catch (error) {
+        if (mode !== 'auto') throw error;
+        if (generation !== this.generation) return {};
+        if (this.activeTransport !== 'cloud') this.log('Bluetooth unavailable; trying cloud: ' + error.message);
+      }
+    }
+    const stove = this.activeTransport === 'cloud' && this.stove
+      ? this.stove : await this.findCloudStove();
+    await stove.refresh();
+    return {stove, transport: 'cloud'};
+  }
+  async findBluetoothStove() {
     let profile = this.getStoreValue('bluetoothProfile');
     if (!profile || String(profile.info.id_device) !== this.getData().id) {
       profile = await this.fetchBluetoothProfile();
