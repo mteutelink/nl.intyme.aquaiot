@@ -19,7 +19,7 @@ remain available for inspection, with no write action.
 Use **A stove value changed** or **A stove value matches** to monitor measurements,
 status, pellet reserve, alarms and service counters. Supported primary measurements
 also appear on the device. Register availability, units, limits and controls vary
-by model. Changes are detected on polling, roughly once per minute.
+by model. Changes are detected on polling, every 30 seconds by default. Change the polling interval (10–3600 seconds) in the advanced device settings.
 
 ### Bluetooth op Homey Pro (experimenteel)
 

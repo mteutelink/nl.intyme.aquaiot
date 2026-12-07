@@ -633,6 +633,18 @@
               }
             }
           ]
+        },
+        {
+          "id": "poll_interval",
+          "type": "number",
+          "label": {
+            "nl": "Uitleesinterval (seconden)",
+            "en": "Polling interval (seconds)"
+          },
+          "value": 30,
+          "min": 10,
+          "max": 3600,
+          "step": 1
         }
       ]
     }

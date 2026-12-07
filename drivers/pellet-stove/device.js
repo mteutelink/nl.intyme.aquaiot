@@ -65,7 +65,9 @@ module.exports = class StoveDevice extends Homey.Device {
       this.error(`[${this.homey.__(stage)}] ${message}${cause ? ` (${cause})` : ''}`);
       await this.setUnavailable(`${this.homey.__(stage)}: ${this.homey.__('poll_failed')}`);
     } finally {
-      this.schedule(generation,60000);
+      const seconds = this.getSetting('poll_interval');
+      const interval = Number.isInteger(seconds) && seconds >= 10 && seconds <= 3600 ? seconds : 30;
+      this.schedule(generation, interval * 1000);
     }
   }
   async onSettings({newSettings, changedKeys}) {
