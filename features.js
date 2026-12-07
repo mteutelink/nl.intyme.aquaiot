@@ -25,10 +25,13 @@ function choices(stove, query, write, language) {
       const description = options.length
         ? options.map(({value, description}) => value + ' = ' + description).join(', ')
         : write ? [capability.set_min, capability.set_max].join(' – ') : stove.getDescription(key, language);
-      const name = capability.reg_name_app || capability.reg_name || key;
-      return [{id:key, name:String(name), description:[key,description].filter(Boolean).join(' · ')}];
+      const fanLabel = key === 'canalization_1_set'
+        ? (language === 'NLD' ? 'Ventilatorstand' : 'Fan speed')
+        : undefined;
+      const name = fanLabel || capability.reg_name_app || capability.reg_name || key;
+      return [{id:key, name:String(name), description:[fanLabel ? null : key,description].filter(Boolean).join(' · ')}];
     })
-    .filter(option => (option.name + ' ' + option.description).toLowerCase().includes(query.trim().toLowerCase()));
+    .filter(option => (option.name + ' ' + option.description + ' ' + option.id).toLowerCase().includes(query.trim().toLowerCase()));
 }
 
 module.exports = {readings, canSet, read, choices};
