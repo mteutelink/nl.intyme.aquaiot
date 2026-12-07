@@ -303,7 +303,7 @@
             "nl": "Verbinding",
             "en": "Connection"
           },
-          "value": "cloud",
+          "value": "bluetooth",
           "values": [
             {
               "id": "cloud",

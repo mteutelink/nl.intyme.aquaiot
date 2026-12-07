@@ -16,7 +16,7 @@ module.exports = class StoveDevice extends Homey.Device {
     this.generation = 0;
     await this.reconnect();
   }
-  async reconnect(mode = this.getSetting('connection_mode'), verifiedStove) {
+  async reconnect(mode = this.getSetting('connection_mode') ?? 'bluetooth', verifiedStove) {
     this.connectionMode = mode;
     this.generation++;
     this.stove = verifiedStove;
@@ -80,9 +80,12 @@ module.exports = class StoveDevice extends Homey.Device {
     }
   }
   async findStove() {
-    if (this.connectionMode !== 'bluetooth') return this.findCloudStove();
-    const profile = this.getStoreValue('bluetoothProfile');
-    if (!profile || String(profile.info.id_device) !== this.getData().id) throw Error(this.homey.__('ble_profile'));
+    if (this.connectionMode === 'cloud') return this.findCloudStove();
+    let profile = this.getStoreValue('bluetoothProfile');
+    if (!profile || String(profile.info.id_device) !== this.getData().id) {
+      profile = await this.fetchBluetoothProfile();
+      await this.setStoreValue('bluetoothProfile', profile);
+    }
     return createBluetoothStove(this.homey, profile);
   }
   async findCloudStove() {

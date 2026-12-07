@@ -2,7 +2,7 @@
 
 Homey SDK 3 app for Nordic Fire 2.0. The standalone [Micronova library](https://github.com/mteutelink/micronova-agua-iot) handles the cloud protocol and selects the register map provided for each stove.
 
-Pair a stove using the same account as the Nordic Fire 2.0 app. Homey adds controls and sensors when the stove advertises the corresponding registers. The app covers on/off, target temperature, room and flue temperatures, power level, front fan, status and alarms. It uses the cloud over HTTPS.
+Pair a stove using the same account as the Nordic Fire 2.0 app. Homey adds controls and sensors when the stove advertises the corresponding registers. The app covers on/off, target temperature, room and flue temperatures, power level, front fan, status and alarms. Bluetooth is the default. Nordic Fire cloud access over HTTPS is available in the device settings.
 
 ## Development
 
@@ -23,7 +23,7 @@ by model. Changes are detected on polling, roughly once per minute.
 
 ### Bluetooth op Homey Pro (experimenteel)
 
-Koppel de kachel eerst zoals gebruikelijk met het Nordic Fire-account. Open de geavanceerde apparaatinstellingen en kies **Verbinding → Bluetooth (lokaal)**. Bij de eerste omschakeling haalt Homey de apparaatidentiteit, beveiligingscode en registerkaart via internet op. Homey accepteert Bluetooth na een geslaagde lokale uitlezing. Houd de Homey Pro binnen Bluetooth-bereik van de Navel-module.
+Koppel de kachel eerst zoals gebruikelijk met het Nordic Fire-account. Voor nieuwe kachels probeert Homey standaard Bluetooth. Bij het eerste gebruik haalt Homey de apparaatidentiteit, beveiligingscode en registerkaart via internet op. Voor een bestaande kachel die op cloud staat, kies je **Verbinding → Bluetooth (lokaal)** in de geavanceerde apparaatinstellingen. Bij handmatig omschakelen controleert Homey eerst of lokaal uitlezen lukt. Houd de Homey Pro binnen Bluetooth-bereik van de Navel-module.
 
 Homey bewaart de verbindingsgegevens per apparaat. Bij gebruik van Bluetooth gaan ook de bedieningsopdrachten lokaal, inclusief na een herstart. Bij verbindingsverlies probeert Homey bij de volgende peiling opnieuw te lezen. Kies **Nordic Fire-cloud** om terug te schakelen. De compatibiliteit met de firmware van de Ilvar 7 moet op de kachel worden getest.
 
