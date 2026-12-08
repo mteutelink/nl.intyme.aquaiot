@@ -29,7 +29,7 @@ module.exports = class StoveDevice extends Homey.Device {
     this.generation = 0;
     await this.reconnect();
   }
-  async reconnect(mode = this.getSetting('connection_mode') ?? 'auto', verifiedStove) {
+  async reconnect(mode = this.getSetting('connection_mode') ?? 'cloud', verifiedStove) {
     this.log(`Starting stove connection (mode=${mode})`);
     this.connectionMode = mode;
     this.generation++;
@@ -80,7 +80,7 @@ module.exports = class StoveDevice extends Homey.Device {
     } finally {
       if (this.pollingGeneration === generation) this.pollingGeneration = undefined;
       const seconds = this.getSetting('poll_interval');
-      const interval = Number.isInteger(seconds) && seconds >= 10 && seconds <= 3600 ? seconds : 30;
+      const interval = Number.isInteger(seconds) && seconds >= 10 && seconds <= 3600 ? seconds : 10;
       this.schedule(generation, interval * 1000);
     }
   }

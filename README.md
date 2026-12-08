@@ -2,7 +2,7 @@
 
 Homey SDK 3 app for Nordic Fire 2.0. The standalone [Micronova library](https://github.com/mteutelink/micronova-agua-iot) handles the cloud protocol and selects the register map provided for each stove.
 
-Pair a stove using the same account as the Nordic Fire 2.0 app. Homey adds controls and sensors when the stove advertises the corresponding registers. The app covers on/off, target temperature, room and flue temperatures, power level, front fan, status and alarms. Automatic mode tries Bluetooth first and uses Nordic Fire cloud access if Bluetooth reading fails.
+Pair a stove using the same account as the Nordic Fire 2.0 app. Homey adds controls and sensors when the stove advertises the corresponding registers. The app covers on/off, target temperature, room and flue temperatures, power level, front fan, status and alarms. Nordic Fire cloud is the default. Automatic mode tries Bluetooth first and falls back to cloud.
 
 ## Development
 
@@ -19,11 +19,11 @@ remain available for inspection, with no write action.
 Use **A stove value changed** or **A stove value matches** to monitor measurements,
 status, pellet reserve, alarms and service counters. Supported primary measurements
 also appear on the device. Register availability, units, limits and controls vary
-by model. Changes are detected on polling, every 30 seconds by default. Change the polling interval (10–3600 seconds) in the advanced device settings.
+by model. Changes are detected on polling, every 10 seconds by default. Change the polling interval (10–3600 seconds) in the advanced device settings.
 
 ### Bluetooth op Homey Pro (experimenteel)
 
-Koppel de kachel eerst zoals gebruikelijk met het Nordic Fire-account. Voor nieuwe kachels is **Automatisch (Bluetooth eerst)** de standaard. Bij het eerste gebruik haalt Homey de apparaatidentiteit, beveiligingscode en registerkaart via internet op. Lukt lokaal uitlezen niet, dan schakelt Homey over op cloud en probeert het Bluetooth bij de volgende peiling opnieuw. Open **Geavanceerde instellingen → Verbinding** om voor een bestaande kachel Automatisch te kiezen of handmatig Bluetooth of cloud vast te zetten.
+Koppel de kachel eerst zoals gebruikelijk met het Nordic Fire-account. Voor nieuwe kachels is **Nordic Fire-cloud** de standaard. Kies **Automatisch (Bluetooth eerst)** om Bluetooth met cloud als terugval te gebruiken. Bij het eerste gebruik haalt Homey de apparaatidentiteit, beveiligingscode en registerkaart via internet op. Lukt lokaal uitlezen niet, dan schakelt Homey over op cloud en probeert het Bluetooth bij de volgende peiling opnieuw. Open **Geavanceerde instellingen → Verbinding** om voor een bestaande kachel Automatisch te kiezen of handmatig Bluetooth of cloud vast te zetten.
 
 Homey bewaart de verbindingsgegevens per apparaat. Bedieningsopdrachten gebruiken de verbinding van de laatste geslaagde uitlezing. Een mislukte opdracht wordt niet via de andere verbinding herhaald. De compatibiliteit met de firmware van de Ilvar 7 moet op de kachel worden getest.
 

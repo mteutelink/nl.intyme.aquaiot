@@ -6,7 +6,7 @@
       "nl": "Verbinding",
       "en": "Connection"
     },
-    "value": "auto",
+    "value": "cloud",
     "values": [
       {
         "id": "auto",
@@ -38,7 +38,7 @@
       "nl": "Uitleesinterval (seconden)",
       "en": "Polling interval (seconds)"
     },
-    "value": 30,
+    "value": 10,
     "min": 10,
     "max": 3600,
     "step": 1
