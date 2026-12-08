@@ -25,10 +25,12 @@ const registerTriggers = {
 
 module.exports = class StoveDevice extends Homey.Device {
   async onInit() {
+    this.log('Stove driver started');
     this.generation = 0;
     await this.reconnect();
   }
   async reconnect(mode = this.getSetting('connection_mode') ?? 'auto', verifiedStove) {
+    this.log(`Starting stove connection (mode=${mode})`);
     this.connectionMode = mode;
     this.generation++;
     this.stove = verifiedStove;
@@ -46,6 +48,7 @@ module.exports = class StoveDevice extends Homey.Device {
   }
   async poll(generation) {
     if (generation !== this.generation) return;
+    const started = Date.now();
     let stage = 'stage_read';
     try {
       const {stove, transport} = await this.readStove(generation);
@@ -57,12 +60,15 @@ module.exports = class StoveDevice extends Homey.Device {
       this.activeTransport = transport;
       await this.updateCapabilities(stove);
       await this.setAvailable();
+      if (this.pollFailed) this.log(`Stove polling recovered via ${transport} after automatic retry`);
+      this.pollFailed = false;
     } catch (error) {
       if (generation !== this.generation) return;
       if (stage !== 'stage_update') this.stove = undefined;
+      this.pollFailed = true;
       const message = error instanceof Error ? error.message : 'Onbekende fout';
       const cause = error?.cause?.code;
-      this.error(`[${this.homey.__(stage)}] ${message}${cause ? ` (${cause})` : ''}`);
+      this.error(`[${this.homey.__(stage)}] mode=${this.connectionMode}, elapsed=${Date.now() - started}ms: ${message}${cause ? ` (${cause})` : ''}`);
       await this.setUnavailable(`${this.homey.__(stage)}: ${this.homey.__('poll_failed')}`);
     } finally {
       const seconds = this.getSetting('poll_interval');
@@ -113,7 +119,11 @@ module.exports = class StoveDevice extends Homey.Device {
     }
     const stove = this.activeTransport === 'cloud' && this.stove
       ? this.stove : await this.findCloudStove();
-    await stove.refresh();
+    try {
+      await stove.refresh();
+    } catch (error) {
+      throw new Error('Cloud stove read failed: ' + error.message, {cause: error});
+    }
     return {stove, transport: 'cloud'};
   }
   async findBluetoothStove() {
@@ -126,7 +136,14 @@ module.exports = class StoveDevice extends Homey.Device {
   }
   async findCloudStove() {
     const client = this.homey.app.getClient(this.getStoreValue('account'));
-    const stove = (await client.getDevices()).find(({info}) => String(info.id_device)===this.getData().id);
+    let devices;
+    try {
+      devices = await client.getDevices();
+    } catch (error) {
+      throw new Error('Cloud device lookup failed: ' + error.message, {cause: error});
+    }
+    this.log(`Cloud device lookup returned ${devices.length} device(s)`);
+    const stove = devices.find(({info}) => String(info.id_device)===this.getData().id);
     if (!stove) throw Error(this.homey.__('not_found'));
     return stove;
   }

@@ -16,7 +16,9 @@ module.exports = class StoveDriver extends Homey.Driver {
   }
   async onRepair(session,device) {
     session.setHandler('login',async ({username,password}) => {
+      this.log('Stove repair: starting cloud sign-in');
       const login = await this.homey.app.signIn(username,password);
+      this.log('Stove repair: cloud sign-in and device lookup succeeded');
       if (!login.devices.some(({info}) => String(info.id_device)===device.getData().id)) {
         throw Error(this.homey.__('wrong_account'));
       }

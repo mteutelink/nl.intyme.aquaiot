@@ -42,7 +42,11 @@ module.exports = class AguaApp extends Homey.App {
   getClient(account) {
     if (!this.clients.has(account)) {
       const credentials = this.homey.settings.get('account:'+account);
-      if (!credentials) throw Error(this.homey.__('repair_login'));
+      if (!credentials) {
+        this.log('Cloud client: no saved credentials found');
+        throw Error(this.homey.__('repair_login'));
+      }
+      this.log('Cloud client: creating session from saved credentials');
       this.clients.set(account,new AguaClient(credentials));
     }
     return this.clients.get(account);
