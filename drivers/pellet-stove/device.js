@@ -27,6 +27,7 @@ module.exports = class StoveDevice extends Homey.Device {
   async onInit() {
     this.log('Stove driver started');
     this.generation = 0;
+    this.controlHandlers = new Map();
     await this.reconnect();
   }
   async reconnect(mode = this.getSetting('connection_mode') ?? 'cloud', verifiedStove) {
@@ -160,6 +161,13 @@ module.exports = class StoveDevice extends Homey.Device {
     if (!stove) throw Error(this.homey.__('not_found'));
     return stove;
   }
+  bindControl(capability, handler) {
+    const registered = this.controlHandlers.has(capability);
+    this.controlHandlers.set(capability, handler);
+    if (!registered) {
+      this.registerCapabilityListener(capability, value => this.controlHandlers.get(capability)(value));
+    }
+  }
   async ensure(cap,supported) {
     if (supported && !this.hasCapability(cap)) await this.addCapability(cap);
     if (!supported && this.hasCapability(cap)) await this.removeCapability(cap);
@@ -176,7 +184,7 @@ module.exports = class StoveDevice extends Homey.Device {
         if (Number.isFinite(min) && Number.isFinite(max) && min < max) {
           await this.setCapabilityOptions(cap,{min,max,step:step || 1});
         }
-        this.registerCapabilityListener(cap,value => this.write(key,value));
+        this.bindControl(cap,value => this.write(key,value));
       }
       if (cap.endsWith('.fumes')) {
         await this.setCapabilityOptions(cap,{title:{en:'Flue gas temperature',nl:'Rookgastemperatuur'}});
@@ -185,7 +193,7 @@ module.exports = class StoveDevice extends Homey.Device {
     }
     const labels = stove.getOptions('status_managed_get').map(o => o.description.trim().toUpperCase());
     if (await this.ensure('onoff',stove.canWrite('status_managed_get') && labels.includes('ON') && labels.includes('OFF'))) {
-      this.registerCapabilityListener('onoff',value => this.command(stove => this.sendCommand(() => stove.setOn(value))));
+      this.bindControl('onoff',value => this.command(stove => this.sendCommand(() => stove.setOn(value))));
       await this.setCapabilityValue('onoff',stove.getOnState());
     }
     if (await this.ensure('alarm_generic',stove.supports('alarms_get'))) {
@@ -202,7 +210,8 @@ module.exports = class StoveDevice extends Homey.Device {
     if (!this.controlsReported) {
       const names = Object.keys(stove.getCapabilities());
       for (const [cap, pattern] of Object.entries({stove_power:/power/,stove_fan:/vent|fan|canalization/,stove_standby_button:/stand.?by/})) {
-        if (this.hasCapability(cap)) continue;
+        if (this.hasCapability(cap) || (cap === 'stove_fan' &&
+          [1, 2].some(channel => this.hasCapability(`stove_fan_channel_${channel}`)))) continue;
         const candidates = names.filter(key => pattern.test(key)).map(key => {
           const reg = stove.getRegister(key);
           return key + ' (' + reg.reg_type + ', writable=' + stove.canWrite(key) + ')';
@@ -230,7 +239,7 @@ module.exports = class StoveDevice extends Homey.Device {
         Number.isFinite(min) && Number.isFinite(max) && min < max;
       if (!await this.ensure(cap, supported)) continue;
       await this.setCapabilityOptions(cap, {min, max, step: register.step || 1});
-      this.registerCapabilityListener(cap, value => this.write(key, value));
+      this.bindControl(cap, value => this.write(key, value));
       await this.setCapabilityValue(cap, stove.getValue(key));
     }
   }
@@ -247,7 +256,7 @@ module.exports = class StoveDevice extends Homey.Device {
     await this.ensure('stove_standby_mode', false);
     await this.ensure('stove_standby_display', supported);
     if (!await this.ensure('stove_standby_button', supported)) return;
-    this.registerCapabilityListener('stove_standby_button', () => this.command(async current => {
+    this.bindControl('stove_standby_button', () => this.command(async current => {
       await this.sendCommand(() => current.refresh());
       const value = features.read(current, key);
       if (value !== on && value !== off) throw Error(this.homey.__('standby_unknown'));
