@@ -922,7 +922,7 @@
         "nl": "Pelletkachel",
         "en": "Pellet stove"
       },
-      "height": 310,
+      "height": 210,
       "api": {
         "getStoves": {
           "method": "GET",
