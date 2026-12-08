@@ -1,0 +1,107 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+* { box-sizing: border-box }
+body { margin: 0; padding: 14px; font: 14px/1.35 system-ui, sans-serif; color: var(--homey-text-color, #333) }
+header { display: flex; align-items: center; gap: 12px; min-height: 100px }
+img { width: 108px; height: 100px; object-fit: contain; border-radius: 12px }
+strong { font-size: 16px }
+select { width: 100%; margin-top: 6px }
+dl { display: flex; gap: 20px; margin: 12px 0 }
+dd { margin: 0; font-size: 20px; font-weight: 600 }
+.row { display:flex; align-items:center; gap:8px; margin: 6px 0 }
+.row > span { flex: 1 }
+button { min-width: 36px; min-height: 32px; border: 1px solid #8886; border-radius: 8px; background: transparent; color: inherit; font: inherit }
+#message { margin: 6px 0 0 }
+</style>
+</head>
+<body>
+<header><img src="./stove.png" alt=""><div><strong id="name">Pelletkachel</strong><div id="status"></div><select id="device" hidden></select></div></header>
+<dl><div><dt id="roomLabel"></dt><dd id="room">—</dd></div><div><dt id="targetLabel"></dt><dd id="target">—</dd></div></dl>
+<div id="controls"></div><p id="message" role="status"></p>
+<script>
+function onHomeyReady(Homey) {
+  const nl = (Homey.getLanguage?.() || navigator.language).startsWith('nl');
+  const phrases = nl
+    ? {title:'Pelletkachel', room:'Kamer', target:'Gewenst', power:'Vermogen', fan:'Ventilator', offline:'Onbereikbaar', empty:'Koppel een pelletkachel in Homey.', failed:'Opdracht mislukt.', readFailed:'Status ophalen mislukt.'}
+    : {title:'Pellet stove', room:'Room', target:'Target', power:'Power', fan:'Fan', offline:'Unavailable', empty:'Pair a pellet stove in Homey.', failed:'Command failed.', readFailed:'Could not load status.'};
+  const get = id => document.getElementById(id);
+  const selector = get('device');
+  let stoves = [], busy = false, loading = false;
+  get('name').textContent = phrases.title;
+  get('roomLabel').textContent = phrases.room;
+  get('targetLabel').textContent = phrases.target;
+  const temp = value => Number.isFinite(value) ? value.toLocaleString(nl ? 'nl' : 'en') + ' °C' : '—';
+
+  function render() {
+    const stove = stoves.find(item => item.id === selector.value) || stoves[0];
+    const rows = get('controls');
+    rows.replaceChildren();
+    get('name').textContent = stove?.name || phrases.title;
+    get('status').textContent = stove ? (stove.available ? stove.status ?? '—' : phrases.offline) : phrases.empty;
+    get('room').textContent = temp(stove?.room);
+    get('target').textContent = temp(stove?.target);
+    if (!stove) return;
+    for (const [control, state] of Object.entries(stove.adjustments)) {
+      if (!state) continue;
+      const row = document.createElement('div');
+      row.className = 'row';
+      const label = document.createElement('span');
+      label.textContent = phrases[control] + ' · ' + (state.current ?? '—');
+      row.append(label);
+      for (const [direction, sign, enabled] of [[-1, '−', state.lower], [1, '+', state.higher]]) {
+        const button = document.createElement('button');
+        button.textContent = sign;
+        button.setAttribute('aria-label', phrases[control] + ' ' + sign);
+        button.disabled = busy || !enabled;
+        button.onclick = async () => {
+          busy = true;
+          get('message').textContent = '';
+          render();
+          try {
+            const result = await Homey.api('POST', '/adjust', {id: stove.id, control, direction});
+            state.current = result.value;
+            state.lower = result.value > state.min;
+            state.higher = result.value < state.max;
+          } catch {
+            get('message').textContent = phrases.failed;
+          } finally {
+            busy = false;
+            render();
+          }
+        };
+        row.append(button);
+      }
+      rows.append(row);
+    }
+  }
+
+  async function refresh() {
+    if (busy || loading || document.hidden) return;
+    loading = true;
+    try {
+      const updated = await Homey.api('GET', '/', {});
+      if (busy) return;
+      const selected = selector.value;
+      stoves = updated;
+      selector.replaceChildren(...stoves.map(stove => new Option(stove.name, stove.id)));
+      if (stoves.some(stove => stove.id === selected)) selector.value = selected;
+      selector.hidden = stoves.length < 2;
+      if (get('message').textContent === phrases.readFailed) get('message').textContent = '';
+      render();
+    } catch {
+      get('message').textContent = phrases.readFailed;
+    } finally { loading = false; }
+  }
+
+  selector.onchange = render;
+  Homey.ready();
+  refresh();
+  setInterval(refresh, 5000);
+}
+</script>
+</body>
+</html>

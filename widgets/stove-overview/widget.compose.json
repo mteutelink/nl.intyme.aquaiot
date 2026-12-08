@@ -1,0 +1,17 @@
+{
+  "name": {
+    "nl": "Pelletkachel",
+    "en": "Pellet stove"
+  },
+  "height": 310,
+  "api": {
+    "getStoves": {
+      "method": "GET",
+      "path": "/"
+    },
+    "adjust": {
+      "method": "POST",
+      "path": "/adjust"
+    }
+  }
+}
