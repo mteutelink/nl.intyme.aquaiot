@@ -14,7 +14,7 @@ function describe(device) {
   }
   return {
     id: String(device.getData().id), name: device.getName(), available: device.getAvailable(),
-    status: value('stove_status'), room: value('measure_temperature'), target: value('target_temperature'),
+    status: value('stove_status'), room: value('measure_temperature'), on: value('onoff') === true,
     power,
   };
 }

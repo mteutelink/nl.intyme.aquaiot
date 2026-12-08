@@ -6,19 +6,19 @@
 <style>
 * { box-sizing: border-box }
 body { margin: 0; background: #000; color: #fff; font: 14px/1.35 system-ui, sans-serif }
-main { min-height: 210px; padding: 14px; display: grid; grid-template-columns: minmax(65px, 125px) minmax(84px, 1fr) minmax(95px, 1fr); align-items: center; gap: clamp(8px, 3vw, 22px) }
-.stove-glow { filter: drop-shadow(0 0 7px #ffaa59) drop-shadow(0 0 15px #f07b3980) }
-.stove { display: block; width: 180%; margin-inline-start: -40%; clip-path: url(#stove-outline) }
+main { min-height: 210px; padding: 14px; display: grid; grid-template-columns: auto minmax(0, 1fr) clamp(58px, 22vw, 105px); align-items: center; gap: clamp(8px, 3vw, 20px); overflow: hidden }
+.stove-glow { position: relative; justify-self: end; width: 290px; margin-right: -98px; transform: rotate(-5deg); filter: drop-shadow(0 0 7px #ffffff38) }
+.stove-glow.is-on { filter: drop-shadow(0 0 8px #ffaa59) drop-shadow(0 0 14px #f07b3980) }
+.stove { display: block; width: 100%; clip-path: url(#stove-outline) }
+.stove-glow:not(.is-on)::after { content: ''; position: absolute; inset: 0; clip-path: polygon(39% 25%, 50% 25%, 50% 59%, 39% 56%); background: linear-gradient(132deg, #30302d, #141413 55%, #242421); pointer-events: none }
 .details { min-width: 0; overflow-wrap: anywhere }
 #status, dt { color: #c7c7c7 }
-dl { margin: 8px 0 0; display: grid; gap: 5px }
+dl { margin: 8px 0 0; display: flex; gap: clamp(8px, 3vw, 20px) }
 dd { margin: 0; font-size: 19px; font-weight: 650; white-space: nowrap }
-.power { justify-self: end; width: max-content }
-.rail { display: flex; justify-content: flex-end; gap: 5px; height: 110px; margin-top: 6px }
-.power label { display: flex; justify-content: space-between; align-items: baseline; gap: 4px }
-output { color: #ffb671; font-size: 21px; font-weight: 700 }
-input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 28px; height: 100%; margin: 0; accent-color: #ffad63 }
-#ticks { display: flex; flex-direction: column-reverse; justify-content: space-between; padding-block: 4px; font-size: 12px; color: #ddd }
+.arrows { display: grid; gap: 8px }
+.arrows button { width: 38px; height: 38px; border: 1px solid #625245; border-radius: 9px; color: #ffba7d; background: #211a14; font-size: 19px }
+.arrows button:disabled { opacity: .35 }
+#level { color: #ffb671 }
 #message { margin: 3px 0 0; min-height: 1.35em; color: #ffc795; font-size: 12px }
 select { width: 100%; margin-top: 5px; color-scheme: dark }
 </style>
@@ -30,18 +30,15 @@ select { width: 100%; margin-top: 5px; color-scheme: dark }
   </clipPath>
 </svg>
 <main>
-  <div class="stove-glow"><img class="stove" src="./stove.png" alt=""></div>
+  <div class="arrows"><button type="button" id="up" disabled>▲</button><button type="button" id="down" disabled>▼</button></div>
   <div class="details">
     <strong id="name">Pelletkachel</strong>
     <div id="status"></div>
     <select id="device" hidden></select>
-    <dl><div><dt id="roomLabel"></dt><dd id="room">—</dd></div></dl>
-  </div>
-  <div class="power">
-    <label for="power"><span id="powerLabel"></span><output id="level" for="power">—</output></label>
-    <div class="rail"><div id="ticks" aria-hidden="true"></div><input id="power" type="range" disabled></div>
+    <dl><div><dt id="roomLabel"></dt><dd id="room">—</dd></div><div><dt id="powerLabel"></dt><dd id="level">—</dd></div></dl>
     <p id="message" role="status"></p>
   </div>
+  <div class="stove-glow" id="stove"><img class="stove" src="./stove.png" alt=""></div>
 </main>
 <script>
 function onHomeyReady(Homey) {
@@ -51,11 +48,12 @@ function onHomeyReady(Homey) {
     : {title:'Pellet stove', room:'Room', power:'Power', offline:'Unavailable', empty:'Pair a stove in Homey.', failed:'Power update failed.', readFailed:'Could not load status.'};
   const get = id => document.getElementById(id);
   const selector = get('device');
-  const slider = get('power');
-  let stoves = [], busy = false, loading = false, editing = false;
+  let stoves = [], busy = false, loading = false;
   get('name').textContent = phrases.title;
   get('roomLabel').textContent = phrases.room;
   get('powerLabel').textContent = phrases.power;
+  get('up').setAttribute('aria-label', nl ? 'Vermogen verhogen' : 'Increase power');
+  get('down').setAttribute('aria-label', nl ? 'Vermogen verlagen' : 'Decrease power');
   selector.setAttribute('aria-label', phrases.title);
   const selectedStove = () => stoves.find(stove => stove.id === selector.value) || stoves[0];
   const format = value => Number(value).toLocaleString(nl ? 'nl' : 'en');
@@ -67,46 +65,35 @@ function onHomeyReady(Homey) {
     get('status').textContent = stove ? (stove.available ? stove.status ?? '—' : phrases.offline) : phrases.empty;
     get('room').textContent = temp(stove?.room);
     const power = stove?.power;
-    slider.disabled = busy || !power?.enabled;
-    get('level').value = Number.isFinite(power?.current) ? format(power.current) : '—';
-    const ticks = get('ticks');
-    ticks.replaceChildren();
-    if (!power) return;
-    slider.min = power.min;
-    slider.max = power.max;
-    slider.step = power.step;
-    slider.value = power.current ?? power.min;
-    const steps = Math.round((power.max - power.min) / power.step);
-    const positions = steps <= 10 ? Array.from({length: steps + 1}, (_, index) => index) : [0, steps];
-    for (const index of positions) {
-      const tick = document.createElement('span');
-      tick.textContent = format(power.min + index * power.step);
-      ticks.append(tick);
-    }
+    get('stove').classList.toggle('is-on', stove?.available === true && stove.on === true);
+    get('level').textContent = Number.isFinite(power?.current) ? format(power.current) : '—';
+    get('up').disabled = busy || !power?.enabled || power.current >= power.max;
+    get('down').disabled = busy || !power?.enabled || power.current <= power.min;
   }
 
-  slider.onpointerdown = () => { editing = true; };
-  window.addEventListener('pointerup', () => { editing = false; });
-  window.addEventListener('pointercancel', () => { editing = false; });
-  slider.oninput = () => { get('level').value = format(slider.value); };
-  slider.onchange = async () => {
+  async function adjust(direction) {
     const stove = selectedStove();
+    const power = stove.power;
+    const value = Number(Math.max(power.min, Math.min(power.max, power.current + direction * power.step)).toFixed(8));
     busy = true;
-    slider.disabled = true;
     get('message').textContent = '';
+    render();
     try {
-      const result = await Homey.api('POST', '/adjust', {id: stove.id, value: slider.valueAsNumber});
-      stove.power.current = result.value;
+      const result = await Homey.api('POST', '/adjust', {id: stove.id, value});
+      power.current = result.value;
     } catch { get('message').textContent = phrases.failed; }
     finally { busy = false; render(); }
-  };
+  }
+
+  get('up').onclick = () => adjust(1);
+  get('down').onclick = () => adjust(-1);
 
   async function refresh() {
-    if (busy || loading || editing || document.hidden) return;
+    if (busy || loading || document.hidden) return;
     loading = true;
     try {
       const updated = await Homey.api('GET', '/', {});
-      if (busy || editing) return;
+      if (busy) return;
       const selected = selector.value;
       stoves = updated;
       selector.replaceChildren(...stoves.map(stove => new Option(stove.name, stove.id)));
