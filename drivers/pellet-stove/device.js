@@ -34,24 +34,26 @@ module.exports = class StoveDevice extends Homey.Device {
     this.connectionMode = mode;
     this.generation++;
     this.stove = verifiedStove;
-    this.activeTransport = verifiedStove ? 'bluetooth' : undefined;
+    this.activeTransport = undefined;
     this.lastStatus = undefined;
     this.featureValues = new Map();
     this.triggerValues = new Map();
     this.controlsReported = false;
-    await this.poll(this.generation);
+    await this.poll(this.generation, verifiedStove);
   }
   schedule(generation,delay) {
     if (generation !== this.generation) return;
     if (this.timer) this.homey.clearTimeout(this.timer);
     this.timer = this.homey.setTimeout(() => this.poll(generation),delay);
   }
-  async poll(generation) {
+  async poll(generation, verifiedStove) {
     if (generation !== this.generation) return;
     const started = Date.now();
     let stage = 'stage_read';
     try {
-      const {stove, transport} = await this.readStove(generation);
+      const {stove, transport} = verifiedStove
+        ? {stove: verifiedStove, transport: 'bluetooth'}
+        : await this.readStove(generation);
       if (!stove) return;
       if (generation !== this.generation) return;
       stage = 'stage_update';
@@ -81,16 +83,17 @@ module.exports = class StoveDevice extends Homey.Device {
     const mode = newSettings.connection_mode;
     if (mode === 'cloud' || mode === 'auto') return this.reconnect(mode);
     if (mode !== 'bluetooth') throw Error(this.homey.__('ble_unsupported'));
-    const profile = this.getStoreValue('bluetoothProfile') ?? await this.fetchBluetoothProfile();
-    const stove = createBluetoothStove(this.homey, profile);
+    this.log('Verifying Bluetooth connection before changing mode');
+    let stove;
     try {
+      stove = await this.findBluetoothStove();
       const readings = await stove.refresh();
       if (!Object.keys(readings).length) throw Error('Empty register map response');
     } catch (error) {
-      this.error(error.message);
+      this.error('Bluetooth verification failed: ' + error.message);
       throw Error(this.homey.__('ble_verify') + ' ' + error.message);
     }
-    await this.setStoreValue('bluetoothProfile', profile);
+    this.log('Bluetooth verification succeeded; applying readings');
     await this.reconnect(mode, stove);
   }
   async fetchBluetoothProfile() {
