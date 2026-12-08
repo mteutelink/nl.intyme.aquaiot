@@ -44,10 +44,14 @@ module.exports = class StoveDevice extends Homey.Device {
   schedule(generation,delay) {
     if (generation !== this.generation) return;
     if (this.timer) this.homey.clearTimeout(this.timer);
-    this.timer = this.homey.setTimeout(() => this.poll(generation),delay);
+    this.timer = this.homey.setTimeout(() => {
+      this.timer = undefined;
+      this.poll(generation).catch(error => this.error('Stove polling failed: ' + error.message));
+    }, delay);
   }
   async poll(generation, verifiedStove) {
-    if (generation !== this.generation) return;
+    if (generation !== this.generation || this.pollingGeneration === generation) return;
+    this.pollingGeneration = generation;
     const started = Date.now();
     let stage = 'stage_read';
     try {
@@ -64,6 +68,7 @@ module.exports = class StoveDevice extends Homey.Device {
       await this.setAvailable();
       if (this.pollFailed) this.log(`Stove polling recovered via ${transport} after automatic retry`);
       this.pollFailed = false;
+      this.log(`Stove poll completed via ${transport} in ${Date.now() - started}ms (status=${stove.getValue('status_get') === null ? 'missing' : 'present'})`);
     } catch (error) {
       if (generation !== this.generation) return;
       if (stage !== 'stage_update') this.stove = undefined;
@@ -73,6 +78,7 @@ module.exports = class StoveDevice extends Homey.Device {
       this.error(`[${this.homey.__(stage)}] mode=${this.connectionMode}, elapsed=${Date.now() - started}ms: ${message}${cause ? ` (${cause})` : ''}`);
       await this.setUnavailable(`${this.homey.__(stage)}: ${this.homey.__('poll_failed')}`);
     } finally {
+      if (this.pollingGeneration === generation) this.pollingGeneration = undefined;
       const seconds = this.getSetting('poll_interval');
       const interval = Number.isInteger(seconds) && seconds >= 10 && seconds <= 3600 ? seconds : 30;
       this.schedule(generation, interval * 1000);
@@ -123,7 +129,8 @@ module.exports = class StoveDevice extends Homey.Device {
     const stove = this.activeTransport === 'cloud' && this.stove
       ? this.stove : await this.findCloudStove();
     try {
-      await stove.refresh();
+      const readings = await stove.refresh();
+      if (!Object.keys(readings).length) throw Error('Empty cloud readings');
     } catch (error) {
       throw new Error('Cloud stove read failed: ' + error.message, {cause: error});
     }
