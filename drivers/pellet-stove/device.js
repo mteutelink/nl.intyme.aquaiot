@@ -87,7 +87,10 @@ module.exports = class StoveDevice extends Homey.Device {
   async onSettings({newSettings, changedKeys}) {
     if (!changedKeys.includes('connection_mode')) return;
     const mode = newSettings.connection_mode;
-    if (mode === 'cloud' || mode === 'auto') return this.reconnect(mode);
+    if (mode === 'cloud' || mode === 'auto') {
+      this.reconnect(mode).catch(error => this.error('Stove reconnect failed: ' + error.message));
+      return;
+    }
     if (mode !== 'bluetooth') throw Error(this.homey.__('ble_unsupported'));
     this.log('Verifying Bluetooth connection before changing mode');
     let stove;
