@@ -7,40 +7,39 @@
 * { box-sizing: border-box }
 body { margin: 0; background: #000; color: #fff; font: 14px/1.35 system-ui, sans-serif }
 main { min-height: 210px; padding: 14px; display: grid; grid-template-columns: minmax(65px, 125px) minmax(84px, 1fr) minmax(95px, 1fr); align-items: center; gap: clamp(8px, 3vw, 22px) }
-.stove { width: 100%; filter: url(#remove-white) drop-shadow(0 0 8px #ffaa59) drop-shadow(0 0 15px #f07b3980) }
+.stove-glow { filter: drop-shadow(0 0 7px #ffaa59) drop-shadow(0 0 15px #f07b3980) }
+.stove { display: block; width: 180%; margin-inline-start: -40%; clip-path: url(#stove-outline) }
 .details { min-width: 0; overflow-wrap: anywhere }
 #status, dt { color: #c7c7c7 }
 dl { margin: 8px 0 0; display: grid; gap: 5px }
 dd { margin: 0; font-size: 19px; font-weight: 650; white-space: nowrap }
-.power { justify-self: end; width: min(100%, 220px) }
+.power { justify-self: end; width: max-content }
+.rail { display: flex; justify-content: flex-end; gap: 5px; height: 110px; margin-top: 6px }
 .power label { display: flex; justify-content: space-between; align-items: baseline; gap: 4px }
 output { color: #ffb671; font-size: 21px; font-weight: 700 }
-input[type=range] { width: 100%; margin: 6px 0 0; accent-color: #ffad63 }
-#ticks { display: flex; justify-content: space-between; padding-inline: 5px; font-size: 12px; color: #ddd }
+input[type=range] { writing-mode: vertical-lr; direction: rtl; width: 28px; height: 100%; margin: 0; accent-color: #ffad63 }
+#ticks { display: flex; flex-direction: column-reverse; justify-content: space-between; padding-block: 4px; font-size: 12px; color: #ddd }
 #message { margin: 3px 0 0; min-height: 1.35em; color: #ffc795; font-size: 12px }
 select { width: 100%; margin-top: 5px; color-scheme: dark }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="remove-white" color-interpolation-filters="sRGB">
-    <feColorMatrix in="SourceGraphic" type="matrix"
-      values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -2.126 -7.152 -0.722 0 10" result="mask"/>
-    <feComposite in="SourceGraphic" in2="mask" operator="in"/>
-  </filter>
+  <clipPath id="stove-outline" clipPathUnits="objectBoundingBox">
+    <path d="M.349 .096 Q.347 .077 .372 .069 Q.427 .044 .523 .056 L.634 .063 Q.652 .065 .651 .090 L.650 .874 Q.651 .909 .622 .928 Q.576 .959 .517 .943 Q.419 .936 .359 .905 Q.350 .901 .350 .886 Z"/>
+  </clipPath>
 </svg>
 <main>
-  <img class="stove" src="./stove.png" alt="">
+  <div class="stove-glow"><img class="stove" src="./stove.png" alt=""></div>
   <div class="details">
     <strong id="name">Pelletkachel</strong>
     <div id="status"></div>
     <select id="device" hidden></select>
-    <dl><div><dt id="roomLabel"></dt><dd id="room">—</dd></div><div><dt id="targetLabel"></dt><dd id="target">—</dd></div></dl>
+    <dl><div><dt id="roomLabel"></dt><dd id="room">—</dd></div></dl>
   </div>
   <div class="power">
     <label for="power"><span id="powerLabel"></span><output id="level" for="power">—</output></label>
-    <input id="power" type="range" disabled>
-    <div id="ticks" aria-hidden="true"></div>
+    <div class="rail"><div id="ticks" aria-hidden="true"></div><input id="power" type="range" disabled></div>
     <p id="message" role="status"></p>
   </div>
 </main>
@@ -48,15 +47,14 @@ select { width: 100%; margin-top: 5px; color-scheme: dark }
 function onHomeyReady(Homey) {
   const nl = (Homey.getLanguage?.() || navigator.language).startsWith('nl');
   const phrases = nl
-    ? {title:'Pelletkachel', room:'Kamer', target:'Gewenst', power:'Vermogen', offline:'Onbereikbaar', empty:'Koppel een kachel in Homey.', failed:'Instellen mislukt.', readFailed:'Status ophalen mislukt.'}
-    : {title:'Pellet stove', room:'Room', target:'Target', power:'Power', offline:'Unavailable', empty:'Pair a stove in Homey.', failed:'Power update failed.', readFailed:'Could not load status.'};
+    ? {title:'Pelletkachel', room:'Kamer', power:'Vermogen', offline:'Onbereikbaar', empty:'Koppel een kachel in Homey.', failed:'Instellen mislukt.', readFailed:'Status ophalen mislukt.'}
+    : {title:'Pellet stove', room:'Room', power:'Power', offline:'Unavailable', empty:'Pair a stove in Homey.', failed:'Power update failed.', readFailed:'Could not load status.'};
   const get = id => document.getElementById(id);
   const selector = get('device');
   const slider = get('power');
   let stoves = [], busy = false, loading = false, editing = false;
   get('name').textContent = phrases.title;
   get('roomLabel').textContent = phrases.room;
-  get('targetLabel').textContent = phrases.target;
   get('powerLabel').textContent = phrases.power;
   selector.setAttribute('aria-label', phrases.title);
   const selectedStove = () => stoves.find(stove => stove.id === selector.value) || stoves[0];
@@ -68,7 +66,6 @@ function onHomeyReady(Homey) {
     get('name').textContent = stove?.name || phrases.title;
     get('status').textContent = stove ? (stove.available ? stove.status ?? '—' : phrases.offline) : phrases.empty;
     get('room').textContent = temp(stove?.room);
-    get('target').textContent = temp(stove?.target);
     const power = stove?.power;
     slider.disabled = busy || !power?.enabled;
     get('level').value = Number.isFinite(power?.current) ? format(power.current) : '—';
