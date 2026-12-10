@@ -24,14 +24,19 @@ main[data-weather="fog"] .sky { background: linear-gradient(transparent 25%, #e1
 [hidden] { display: none !important }
 .weather strong { font-size: 15px }
 .weather a { color: inherit; font-size: 10px }
-.stove-glow { position: relative; justify-self: end; width: 290px; margin-right: -98px; transform: rotate(-5deg); filter: drop-shadow(0 0 7px #ffffff38) }
+.stove-glow { position: relative; justify-self: end; width: 235px; margin-right: -78px; transform: rotate(-5deg); filter: drop-shadow(0 0 7px #ffffff38) }
 .stove-glow.is-on { filter: drop-shadow(0 0 8px #ffaa59) drop-shadow(0 0 14px #f07b3980) }
 .stove { display: block; width: 100%; clip-path: url(#stove-outline) }
 .stove-glow:not(.is-on)::after { content: ''; position: absolute; inset: 0; clip-path: polygon(39% 25%, 50% 25%, 50% 59%, 39% 56%); background: linear-gradient(132deg, #30302d, #141413 55%, #242421); pointer-events: none }
 .details { min-width: 0; overflow-wrap: anywhere }
-#status, dt { color: #c7c7c7 }
-dl { margin: 8px 0 0; display: flex; gap: clamp(8px, 3vw, 20px) }
-dd { margin: 0; font-size: 19px; font-weight: 650; white-space: nowrap }
+#status { color: #e6ecf5; font-size: 12px }
+.gauge { position: relative; display: grid; align-content: end; justify-items: center; gap: 1px; width: min(100%, 176px); height: 88px; margin: 8px 0 0; padding-bottom: 5px }
+.gauge::before { content: ''; position: absolute; inset: 0; border: 4px solid #dfeeff86; border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; pointer-events: none }
+.gauge dt { font-size: 11px; color: #e6ecf5 }
+.gauge dd { margin: 0; white-space: nowrap; line-height: 1.15 }
+#room { font-size: clamp(17px, 7vw, 29px); font-weight: 700 }
+.gauge .power-reading { display: flex; align-items: baseline; gap: 4px; font-size: 13px }
+.gauge .power-reading dd { font-weight: 700 }
 .arrows { display: grid; gap: 8px }
 .arrows button { width: 38px; height: 38px; border: 1px solid #625245; border-radius: 9px; color: #ffba7d; background: #211a14; font-size: 19px }
 .arrows button:disabled { opacity: .35 }
@@ -54,7 +59,10 @@ select { width: 100%; margin-top: 5px; color-scheme: dark }
     <strong id="name">Pelletkachel</strong>
     <div id="status"></div>
     <select id="device" hidden></select>
-    <dl><div><dt id="roomLabel"></dt><dd id="room">—</dd></div><div><dt id="powerLabel"></dt><dd id="level">—</dd></div></dl>
+    <dl class="gauge">
+      <dt id="roomLabel"></dt><dd id="room">—</dd>
+      <div class="power-reading"><dt id="powerLabel"></dt><dd id="level">—</dd></div>
+    </dl>
     <p id="message" role="status"></p>
   </div>
   <div class="stove-glow" id="stove"><img class="stove" src="./stove.png" alt=""></div>
@@ -100,7 +108,9 @@ function onHomeyReady(Homey) {
   function render() {
     const stove = selectedStove();
     get('name').textContent = stove?.name || phrases.title;
-    get('status').textContent = stove ? (stove.available ? stove.status ?? '—' : phrases.offline) : phrases.empty;
+    const status = stove?.status?.trim() ?? '';
+    get('status').textContent = !stove ? phrases.empty : !stove.available ? phrases.offline
+      : /^(aan|uit|on|off|branden|burning|working|work)$/i.test(status) ? '' : status;
     get('room').textContent = temp(stove?.room);
     const power = stove?.power;
     get('stove').classList.toggle('is-on', stove?.available === true && stove.on === true);
