@@ -19,7 +19,8 @@
     "climate"
   ],
   "permissions": [
-    "homey:wireless:ble"
+    "homey:wireless:ble",
+    "homey:manager:geolocation"
   ],
   "author": {
     "name": "M.G.B. Teutelink"
@@ -922,7 +923,7 @@
         "nl": "Pelletkachel",
         "en": "Pellet stove"
       },
-      "height": 210,
+      "height": 232,
       "api": {
         "getStoves": {
           "method": "GET",
@@ -931,6 +932,10 @@
         "adjust": {
           "method": "POST",
           "path": "/adjust"
+        },
+        "getWeather": {
+          "method": "GET",
+          "path": "/weather"
         }
       },
       "id": "stove-overview",

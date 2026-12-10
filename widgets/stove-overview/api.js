@@ -19,7 +19,38 @@ function describe(device) {
   };
 }
 
+let weatherCache = {expires: 0, request: null};
+
+async function readWeather(homey) {
+  const geo = homey.geolocation;
+  const latitude = geo.getLatitude();
+  const longitude = geo.getLongitude();
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+      Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
+  const url = new URL('https://api.open-meteo.com/v1/forecast');
+  url.search = new URLSearchParams({
+    latitude: latitude.toFixed(2), longitude: longitude.toFixed(2),
+    current: 'temperature_2m,weather_code,is_day',
+  });
+  const result = await fetch(url, {signal: AbortSignal.timeout(6000)});
+  if (!result.ok) throw Error('Weather request failed');
+  const {current} = await result.json();
+  if (!current || !Number.isFinite(current.temperature_2m) ||
+      !Number.isInteger(current.weather_code) || ![0, 1].includes(current.is_day)) return null;
+  return {temperature: current.temperature_2m, code: current.weather_code, day: current.is_day === 1};
+}
+
 module.exports = {
+  async getWeather({homey}) {
+    if (Date.now() >= weatherCache.expires) {
+      weatherCache.expires = Date.now() + 15 * 60_000;
+      weatherCache.request = readWeather(homey).catch(() => null).then(weather => {
+        if (!weather) weatherCache.expires = Date.now() + 60_000;
+        return weather;
+      });
+    }
+    return weatherCache.request;
+  },
   async getStoves({homey}) { return devices(homey).map(describe); },
   async adjust({homey, body}) {
     const device = devices(homey).find(stove => String(stove.getData().id) === body.id);

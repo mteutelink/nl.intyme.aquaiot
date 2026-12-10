@@ -5,8 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 * { box-sizing: border-box }
-body { margin: 0; background: #000; color: #fff; font: 14px/1.35 system-ui, sans-serif }
-main { min-height: 210px; padding: 14px; display: grid; grid-template-columns: auto minmax(0, 1fr) clamp(58px, 22vw, 105px); align-items: center; gap: clamp(8px, 3vw, 20px); overflow: hidden }
+body { margin: 0; background: #161a22; color: #fff; font: 14px/1.35 system-ui, sans-serif }
+main { --sky-top: #182942; --sky-bottom: #101823; --orb: #dce8f8; --cloud: #a6b7cd55; position: relative; isolation: isolate; min-height: 216px; margin: 8px; border-radius: 16px; padding: 42px 14px 14px; background: linear-gradient(155deg, var(--sky-top), var(--sky-bottom)); display: grid; grid-template-columns: auto minmax(0, 1fr) clamp(58px, 22vw, 105px); align-items: center; gap: clamp(8px, 3vw, 20px); overflow: hidden }
+main[data-day="true"] { --sky-top: #377faf; --sky-bottom: #183c54; --orb: #ffe192; --cloud: #f0f8ff70 }
+.sky, .sky::before, .sky::after { position: absolute; pointer-events: none }
+.sky { z-index: -1; inset: 0; overflow: hidden }
+.sky::before { content: ''; top: 16px; left: 18%; width: 30px; height: 30px; border-radius: 50%; background: var(--orb); box-shadow: 0 0 26px var(--orb); opacity: .8 }
+.sky::after { content: ''; inset: 0; opacity: 0; background:
+  radial-gradient(ellipse at 9% 37%, var(--cloud) 0 23%, transparent 24%) 0 12px / 230px 94px no-repeat,
+  radial-gradient(ellipse at 42% 34%, var(--cloud) 0 24%, transparent 25%) right -30px top 3px / 245px 100px no-repeat }
+main:not([data-weather="clear"]) .sky::after { opacity: 1 }
+main[data-weather="rain"] .sky, main[data-weather="snow"] .sky {
+  background-image: repeating-linear-gradient(118deg, transparent 0 16px, #d5eeff25 17px, transparent 19px 30px);
+}
+main[data-weather="snow"] .sky { background-image: radial-gradient(circle, #fff8 1px, transparent 1.8px); background-size: 19px 23px }
+main[data-weather="fog"] .sky { background: linear-gradient(transparent 25%, #e1ebf054 45%, transparent 85%) }
+.weather { position: absolute; z-index: 1; top: 9px; right: 12px; display: flex; gap: 7px; align-items: baseline; font-size: 12px; color: #e5eef7 }
+[hidden] { display: none !important }
+.weather strong { font-size: 15px }
+.weather a { color: inherit; font-size: 10px }
 .stove-glow { position: relative; justify-self: end; width: 290px; margin-right: -98px; transform: rotate(-5deg); filter: drop-shadow(0 0 7px #ffffff38) }
 .stove-glow.is-on { filter: drop-shadow(0 0 8px #ffaa59) drop-shadow(0 0 14px #f07b3980) }
 .stove { display: block; width: 100%; clip-path: url(#stove-outline) }
@@ -29,7 +46,9 @@ select { width: 100%; margin-top: 5px; color-scheme: dark }
     <path d="M.349 .096 Q.347 .077 .372 .069 Q.427 .044 .523 .056 L.634 .063 Q.652 .065 .651 .090 L.650 .874 Q.651 .909 .622 .928 Q.576 .959 .517 .943 Q.419 .936 .359 .905 Q.350 .901 .350 .886 Z"/>
   </clipPath>
 </svg>
-<main>
+<main id="card" data-weather="clear">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="weather" id="weather" hidden><span id="outsideLabel"></span><strong id="outside"></strong><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>
   <div class="arrows"><button type="button" id="up" disabled>▲</button><button type="button" id="down" disabled>▼</button></div>
   <div class="details">
     <strong id="name">Pelletkachel</strong>
@@ -58,6 +77,25 @@ function onHomeyReady(Homey) {
   const selectedStove = () => stoves.find(stove => stove.id === selector.value) || stoves[0];
   const format = value => Number(value).toLocaleString(nl ? 'nl' : 'en');
   const temp = value => Number.isFinite(value) ? format(value) + ' °C' : '—';
+
+  function renderWeather(weather) {
+    const hour = new Date().getHours();
+    const card = get('card');
+    card.dataset.day = String(weather?.day ?? (hour >= 7 && hour < 19));
+    const code = weather?.code ?? 0;
+    card.dataset.weather = code === 0 ? 'clear'
+      : [45, 48].includes(code) ? 'fog'
+      : [71, 73, 75, 77, 85, 86].includes(code) ? 'snow'
+      : code >= 51 ? 'rain' : 'cloud';
+    get('weather').hidden = !weather;
+    get('outsideLabel').textContent = nl ? 'Buiten' : 'Outside';
+    get('outside').textContent = temp(weather?.temperature);
+  }
+
+  async function refreshWeather() {
+    try { renderWeather(await Homey.api('GET', '/weather', {})); }
+    catch { renderWeather(null); }
+  }
 
   function render() {
     const stove = selectedStove();
@@ -107,6 +145,9 @@ function onHomeyReady(Homey) {
 
   selector.onchange = render;
   Homey.ready();
+  renderWeather(null);
+  refreshWeather();
+  setInterval(refreshWeather, 60_000);
   refresh();
   setInterval(refresh, 5000);
 }
