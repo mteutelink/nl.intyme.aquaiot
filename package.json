@@ -7,6 +7,15 @@
     "node": ">=18"
   },
   "dependencies": {
-    "micronova-agua-iot": "github:mteutelink/micronova-agua-iot#1ece3304ebd4f0522b007f924061e7bf8a1cfa21"
+    "micronova-agua-iot": "github:mteutelink/micronova-agua-iot#ab3b4e8950d7002d7e1a6169449739a6550217fb"
+  },
+  "scripts": {
+    "build": "node scripts/build-widgets.cjs",
+    "format": "npm exec --yes --package=prettier@3.6.2 -- prettier --write app.js features.js \"scripts/**/*.cjs\" \"drivers/**/*.js\" \"lib/**/*.js\" \"widget-src/**/*.{js,css,html}\" \"widgets/**/api.js\" && node scripts/declaration-spacing.cjs --write app.js features.js scripts drivers lib widget-src widgets/stove-overview/api.js && npm run build",
+    "format:check": "npm exec --yes --package=prettier@3.6.2 -- prettier --check app.js features.js \"scripts/**/*.cjs\" \"drivers/**/*.js\" \"lib/**/*.js\" \"widget-src/**/*.{js,css,html}\" \"widgets/**/api.js\" && node scripts/declaration-spacing.cjs --check app.js features.js scripts drivers lib widget-src widgets/stove-overview/api.js",
+    "lint:style": "node scripts/declaration-spacing.cjs --check app.js features.js scripts drivers lib widget-src widgets/stove-overview/api.js"
+  },
+  "devDependencies": {
+    "typescript-parser": "npm:typescript@5.9.3"
   }
 }

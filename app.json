@@ -650,6 +650,31 @@
       ]
     }
   ],
+  "widgets": {
+    "stove-overview": {
+      "name": {
+        "nl": "Pelletkachel",
+        "en": "Pellet stove"
+      },
+      "height": 232,
+      "api": {
+        "getStoves": {
+          "method": "GET",
+          "path": "/"
+        },
+        "adjust": {
+          "method": "POST",
+          "path": "/adjust"
+        },
+        "getWeather": {
+          "method": "GET",
+          "path": "/weather"
+        }
+      },
+      "id": "stove-overview",
+      "settings": []
+    }
+  },
   "capabilities": {
     "stove_actual_power": {
       "type": "number",
@@ -915,31 +940,6 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true
-    }
-  },
-  "widgets": {
-    "stove-overview": {
-      "name": {
-        "nl": "Pelletkachel",
-        "en": "Pellet stove"
-      },
-      "height": 232,
-      "api": {
-        "getStoves": {
-          "method": "GET",
-          "path": "/"
-        },
-        "adjust": {
-          "method": "POST",
-          "path": "/adjust"
-        },
-        "getWeather": {
-          "method": "GET",
-          "path": "/weather"
-        }
-      },
-      "id": "stove-overview",
-      "settings": []
     }
   }
 }

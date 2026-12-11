@@ -28,3 +28,11 @@ Koppel de kachel eerst zoals gebruikelijk met het Nordic Fire-account. Voor nieu
 Homey bewaart de verbindingsgegevens per apparaat. Bedieningsopdrachten gebruiken de verbinding van de laatste geslaagde uitlezing. Een mislukte opdracht wordt niet via de andere verbinding herhaald. De compatibiliteit met de firmware van de Ilvar 7 moet op de kachel worden getest.
 
 Protocolreferentie: [Micronova BLE](https://github.com/vincentwolsink/home_assistant_micronova_agua_iot/blob/master/docs/BLUETOOTH.md).
+
+## Source layout
+
+Edit the app manifest in `.homeycompose/app.json`, with driver, Flow and widget declarations in their Compose files. Homey Compose regenerates the root `app.json` during `homey app validate --level debug`.
+
+Edit dashboard markup, styles and browser code in `widget-src/stove-overview`. Run `npm run build` to regenerate the widget HTML, or `npm run format` to format and rebuild it. Run `npm run format:check` to check formatting and declaration spacing.
+
+The Micronova library handles the stove protocol. The Homey app adapts Homey's Bluetooth API and manages device settings, polling, capabilities, Flows and the widget.

@@ -1,0 +1,53 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- style.css -->
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <clipPath id="stove-outline" clipPathUnits="objectBoundingBox">
+        <path
+          d="M.349 .096 Q.347 .077 .372 .069 Q.427 .044 .523 .056 L.634 .063 Q.652 .065 .651 .090 L.650 .874 Q.651 .909 .622 .928 Q.576 .959 .517 .943 Q.419 .936 .359 .905 Q.350 .901 .350 .886 Z"
+        />
+      </clipPath>
+    </svg>
+    <main id="card" data-weather="clear">
+      <div class="sky" aria-hidden="true"></div>
+      <div class="weather" id="weather" hidden>
+        <span id="outsideLabel"></span><strong id="outside"></strong
+        ><a href="https://open-meteo.com/" target="_blank" rel="noopener"
+          >Open-Meteo</a
+        >
+      </div>
+      <div class="arrows">
+        <button type="button" id="up" disabled>▲</button
+        ><button type="button" id="down" disabled>▼</button>
+      </div>
+      <div class="details">
+        <strong id="name">Pelletkachel</strong>
+        <div id="status"></div>
+        <select id="device" hidden></select>
+        <div class="gauge">
+          <div class="gauge-arc" id="arc" aria-hidden="true">
+            <span class="gauge-marker"></span>
+          </div>
+          <dl>
+            <dt id="roomLabel"></dt>
+            <dd id="room">—</dd>
+            <div class="power-reading">
+              <dt id="powerLabel"></dt>
+              <dd id="level">—</dd>
+            </div>
+          </dl>
+        </div>
+        <p id="message" role="status"></p>
+      </div>
+      <div class="stove-glow" id="stove">
+        <img class="stove" src="./stove.png" alt="" />
+      </div>
+    </main>
+    <!-- widget.js -->
+  </body>
+</html>
