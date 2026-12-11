@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Pellets empty",
+    "nl": "Pellets leeg"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true
+}

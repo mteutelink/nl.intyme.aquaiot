@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": {
+    "en": "External thermostat contact",
+    "nl": "Extern thermostaatcontact"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true
+}

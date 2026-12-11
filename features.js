@@ -1,6 +1,52 @@
 'use strict';
 
 const readings = {
+  stove_maintenance_threshold: [
+    'Onderhoudsdrempel',
+    'Maintenance threshold',
+    ['ore_service_soglia_get'],
+  ],
+  stove_room_temperature_2: [
+    'Temperatuur zone 2',
+    'Zone 2 temperature',
+    ['temp_air2_get'],
+  ],
+  stove_room_temperature_3: [
+    'Temperatuur zone 3',
+    'Zone 3 temperature',
+    ['temp_air3_get'],
+  ],
+  stove_water_temperature: [
+    'Watertemperatuur',
+    'Water temperature',
+    ['temp_water_get', 'temp_h2o_get'],
+  ],
+  stove_boiler_temperature: [
+    'Boilertemperatuur',
+    'Boiler temperature',
+    ['temp_water_boiler_get', 'temp_h2o_boiler2_get'],
+  ],
+  stove_buffer_temperature: [
+    'Buffertemperatuur',
+    'Buffer temperature',
+    ['temp_water_puffer_get', 'temp_h2o_puffer_h_get'],
+  ],
+  stove_external_thermostat: [
+    'Extern thermostaatcontact',
+    'External thermostat contact',
+    ['thermostat_contact_get'],
+  ],
+  stove_reservoir_open: [
+    'Reservoir open',
+    'Hopper open',
+    ['popup_pellet_open_get'],
+  ],
+  stove_pellets_empty: [
+    'Pellets leeg',
+    'Pellets empty',
+    ['popup_pellet_empty_get'],
+  ],
+  stove_pump_status: ['Pompstatus', 'Pump status', ['pomp_h2o_get']],
   stove_actual_power: [
     'Actuele vermogensstand',
     'Actual power level',

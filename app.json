@@ -665,11 +665,52 @@
       "uiComponent": "sensor",
       "icon": "/drivers/pellet-stove/assets/icon.svg"
     },
+    "stove_boiler_temperature": {
+      "type": "number",
+      "title": {
+        "en": "Boiler temperature",
+        "nl": "Boilertemperatuur"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "°C",
+        "nl": "°C"
+      },
+      "insights": true
+    },
+    "stove_buffer_temperature": {
+      "type": "number",
+      "title": {
+        "en": "Buffer temperature",
+        "nl": "Buffertemperatuur"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "°C",
+        "nl": "°C"
+      },
+      "insights": true
+    },
     "stove_draft": {
       "type": "number",
       "title": {
         "en": "Draft pressure",
         "nl": "Trekdruk"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "stove_external_thermostat": {
+      "type": "number",
+      "title": {
+        "en": "External thermostat contact",
+        "nl": "Extern thermostaatcontact"
       },
       "getable": true,
       "setable": false,
@@ -751,6 +792,21 @@
       "uiComponent": "sensor",
       "insights": true
     },
+    "stove_maintenance_threshold": {
+      "type": "number",
+      "title": {
+        "en": "Maintenance threshold",
+        "nl": "Onderhoudsdrempel"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "h",
+        "nl": "h"
+      },
+      "insights": true
+    },
     "stove_partial_hours": {
       "type": "number",
       "title": {
@@ -789,6 +845,17 @@
       "setable": false,
       "uiComponent": "sensor"
     },
+    "stove_pellets_empty": {
+      "type": "number",
+      "title": {
+        "en": "Pellets empty",
+        "nl": "Pellets leeg"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
     "stove_power": {
       "title": {
         "en": "Power",
@@ -813,6 +880,58 @@
       "setable": false,
       "uiComponent": "sensor",
       "icon": "/assets/icons/flame.svg"
+    },
+    "stove_pump_status": {
+      "type": "number",
+      "title": {
+        "en": "Pump status",
+        "nl": "Pompstatus"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "stove_reservoir_open": {
+      "type": "number",
+      "title": {
+        "en": "Hopper open",
+        "nl": "Reservoir open"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "insights": true
+    },
+    "stove_room_temperature_2": {
+      "type": "number",
+      "title": {
+        "en": "Zone 2 temperature",
+        "nl": "Temperatuur zone 2"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "°C",
+        "nl": "°C"
+      },
+      "insights": true
+    },
+    "stove_room_temperature_3": {
+      "type": "number",
+      "title": {
+        "en": "Zone 3 temperature",
+        "nl": "Temperatuur zone 3"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "°C",
+        "nl": "°C"
+      },
+      "insights": true
     },
     "stove_service_hours": {
       "type": "number",
@@ -905,6 +1024,21 @@
       "getable": true,
       "setable": false,
       "uiComponent": "sensor",
+      "insights": true
+    },
+    "stove_water_temperature": {
+      "type": "number",
+      "title": {
+        "en": "Water temperature",
+        "nl": "Watertemperatuur"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "units": {
+        "en": "°C",
+        "nl": "°C"
+      },
       "insights": true
     }
   }

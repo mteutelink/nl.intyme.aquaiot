@@ -1,0 +1,15 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Zone 3 temperature",
+    "nl": "Temperatuur zone 3"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "units": {
+    "en": "°C",
+    "nl": "°C"
+  },
+  "insights": true
+}

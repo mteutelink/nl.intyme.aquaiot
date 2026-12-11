@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Hopper open",
+    "nl": "Reservoir open"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "insights": true
+}

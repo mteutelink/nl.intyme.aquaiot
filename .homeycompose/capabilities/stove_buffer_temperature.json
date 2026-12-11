@@ -1,0 +1,15 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Buffer temperature",
+    "nl": "Buffertemperatuur"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "units": {
+    "en": "°C",
+    "nl": "°C"
+  },
+  "insights": true
+}

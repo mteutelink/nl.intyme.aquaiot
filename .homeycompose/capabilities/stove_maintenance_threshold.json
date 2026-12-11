@@ -1,0 +1,15 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Maintenance threshold",
+    "nl": "Onderhoudsdrempel"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "units": {
+    "en": "h",
+    "nl": "h"
+  },
+  "insights": true
+}
