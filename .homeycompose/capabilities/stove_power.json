@@ -6,7 +6,7 @@
   "type": "number",
   "getable": true,
   "setable": true,
-  "uiComponent": "slider",
+  "uiComponent": null,
   "min": 0,
   "max": 10,
   "step": 1,
