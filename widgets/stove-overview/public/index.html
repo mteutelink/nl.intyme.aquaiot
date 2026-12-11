@@ -17,78 +17,62 @@ body {
     sans-serif;
 }
 main {
-  --sky-top: #182942;
-  --sky-bottom: #101823;
-  --orb: #dce8f8;
-  --cloud: #a6b7cd55;
   position: relative;
   isolation: isolate;
   min-height: 174px;
   margin: 0 8px 8px;
   border-radius: 16px;
   padding: 42px 10px 24px;
-  background: linear-gradient(155deg, var(--sky-top), var(--sky-bottom));
+  background: #111a2b;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(48px, 19vw, 94px);
   align-items: center;
   gap: 4px;
   overflow: hidden;
 }
-main[data-day='true'] {
-  --sky-top: #377faf;
-  --sky-bottom: #183c54;
-  --orb: #ffe192;
-  --cloud: #f0f8ff70;
-}
-.sky,
-.sky::before,
-.sky::after {
-  position: absolute;
-  pointer-events: none;
-}
 .sky {
+  position: absolute;
   z-index: -1;
   inset: 0;
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-.sky::before {
-  content: '';
-  top: 16px;
-  left: 18%;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--orb);
-  box-shadow: 0 0 26px var(--orb);
-  opacity: 0.8;
+
+.weather-cloud {
+  animation: weather-drift 20s ease-in-out infinite alternate;
 }
-.sky::after {
-  content: '';
-  inset: 0;
-  opacity: 0;
-  background:
-    radial-gradient(ellipse at 10% 100%, var(--cloud) 52%, transparent 53%) left top 8px / 36% 38px no-repeat,
-    radial-gradient(ellipse at 65% 100%, var(--cloud) 64%, transparent 65%) right top 3px / 54% 46px no-repeat;
+
+.weather-snow {
+  animation: weather-snowfall 6s linear infinite;
 }
-main:not([data-weather='clear']) .sky::after {
-  opacity: 1;
+
+.weather-rain {
+  animation: weather-rainfall 1.5s linear infinite;
 }
-main[data-weather='rain'] .sky,
-main[data-weather='snow'] .sky {
-  background-image: repeating-linear-gradient(
-    118deg,
-    transparent 0 16px,
-    #d5eeff25 17px,
-    transparent 19px 30px
-  );
+
+@keyframes weather-drift {
+  to { transform: translateX(15px); }
 }
-main[data-weather='snow'] .sky {
-  background-image: radial-gradient(circle, #fff8 1px, transparent 1.8px);
-  background-size: 19px 23px;
+
+@keyframes weather-snowfall {
+  from { transform: translateY(-60px); }
+  to { transform: translate(15px, 70px); }
 }
-main[data-weather='fog'] .sky {
-  background: linear-gradient(transparent 25%, #e1ebf054 45%, transparent 85%);
+
+@keyframes weather-rainfall {
+  from { transform: translate(15px, -60px); }
+  to { transform: translate(-15px, 60px); }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-cloud,
+  .weather-snow,
+  .weather-rain {
+    animation: none;
+  }
+}
+
 .heading {
   display: flex;
   justify-content: space-between;
@@ -162,20 +146,22 @@ main[data-weather='fog'] .sky {
 
 .dial {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  grid-template-columns: 38px minmax(0, 176px) 38px;
+  justify-self: center;
+  width: min(100%, 252px);
   align-items: center;
   justify-items: center;
-  gap: 4px;
+  gap: 0;
 }
 
 .dial button {
-  width: 28px;
-  height: 36px;
+  width: 38px;
+  height: 44px;
   padding: 0;
   border: 0;
   background: transparent;
   color: #fff;
-  font: 700 28px/1 system-ui, sans-serif;
+  font: 800 clamp(32px, 11vw, 44px)/1 system-ui, sans-serif;
 }
 
 button:disabled {
@@ -321,7 +307,7 @@ select {
     </header>
     <select id="device" hidden></select>
     <main id="card" data-weather="clear">
-      <div class="sky" aria-hidden="true"></div>
+      <svg class="sky" id="sky" viewBox="0 0 340 172" preserveAspectRatio="none" aria-hidden="true"></svg>
       <div class="weather" id="weather" hidden><strong id="outside"></strong></div>
       <div class="dial">
         <button type="button" id="down" disabled>−</button>
@@ -397,19 +383,12 @@ function onHomeyReady(Homey) {
 
   function renderWeather(weather) {
     const hour = new Date().getHours();
-    const card = get('card');
-    card.dataset.day = String(weather?.day ?? (hour >= 7 && hour < 19));
-    const code = weather?.code ?? 0;
-    card.dataset.weather =
-      code === 0
-        ? 'clear'
-        : [45, 48].includes(code)
-          ? 'fog'
-          : [71, 73, 75, 77, 85, 86].includes(code)
-            ? 'snow'
-            : code >= 51
-              ? 'rain'
-              : 'cloud';
+    const sky = get('sky');
+    sky.replaceChildren();
+    paintWeather(sky, {
+      code: weather?.code ?? 0,
+      isDay: weather?.day ?? (hour >= 7 && hour < 19),
+    });
     get('weather').hidden = !weather;
     get('weatherSource').hidden = !weather;
     get('outside').textContent = temp(weather?.temperature);
@@ -539,6 +518,117 @@ function onHomeyReady(Homey) {
   refresh();
   setInterval(refresh, 5000);
 }
+
+function draw(parent, tag, attributes) {
+  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    element.setAttribute(name, value);
+  }
+  parent.append(element);
+  return element;
+}
+
+function paintWeather(svg, w) {
+  const c = w.code,
+    night = w.isDay === false,
+    clear = c === 0,
+    cloud = c >= 1 && c <= 3,
+    fog = c === 45 || c === 48,
+    snow = (c >= 71 && c <= 77) || c === 85 || c === 86,
+    rain = (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95;
+  const defs = draw(svg, 'defs', {}),
+    id = 'sky-' + ++weatherSceneId;
+  const grad = draw(defs, 'linearGradient', {
+    id,
+    x1: '0%',
+    y1: '0%',
+    x2: '0%',
+    y2: '100%',
+  });
+  draw(grad, 'stop', {
+    offset: '0%',
+    'stop-color': night ? '#172641' : clear ? '#477fa8' : '#53677e',
+  });
+  draw(grad, 'stop', {
+    offset: '100%',
+    'stop-color': night ? '#111a2b' : '#303e50',
+  });
+  draw(svg, 'rect', {
+    width: 340,
+    height: 172,
+    rx: 10,
+    fill: 'url(#' + id + ')',
+  });
+  if (clear || c === 1 || c === 2) {
+    if (night) {
+      draw(svg, 'path', {
+        d: 'M266 9 A16 16 0 1 0 282 33 A15 15 0 0 1 266 9',
+        fill: '#c6d9fc',
+      });
+      for (let i = 0; i < 16; i++)
+        draw(svg, 'circle', {
+          cx: (i * 83) % 340,
+          cy: (i * 29) % 85,
+          r: i % 3 === 0 ? 1.4 : 0.7,
+          fill: '#dbe7ff',
+          opacity: 0.65,
+        });
+    } else draw(svg, 'circle', {cx: 264, cy: 25, r: 14, fill: '#ffe2a1'});
+  }
+  if (cloud || fog || snow || rain) {
+    const g = draw(svg, 'g', {
+      class: 'weather-cloud',
+      fill: '#b9c9dc',
+      opacity: 0.22,
+    });
+    draw(g, 'path', {
+      d: 'M-25 43Q-5 24 18 32Q31 4 58 22Q83 13 96 37Q123 35 135 57H-25Z M177 25Q193 7 211 18Q233 -6 261 18Q287 11 301 29Q330 21 355 44V53H177Z',
+    });
+  }
+  if (fog)
+    for (let y = 35; y < 145; y += 28)
+      draw(svg, 'path', {
+        d: 'M0 ' + y + ' H340',
+        stroke: '#dbe2ea',
+        opacity: 0.15,
+        'stroke-width': 12,
+      });
+  if (snow || rain) {
+    const g = draw(svg, 'g', {
+      class: snow ? 'weather-snow' : 'weather-rain',
+      opacity: 0.45,
+    });
+    for (let i = 0; i < 34; i++) {
+      const x = (i * 79) % 340,
+        y = ((i * 43) % 220) - 30;
+      if (snow)
+        draw(g, 'circle', {
+          cx: x,
+          cy: y,
+          r: 1 + (i % 3) * 0.45,
+          fill: '#dbeaff',
+        });
+      else
+        draw(g, 'line', {
+          x1: x,
+          y1: y,
+          x2: x - 5,
+          y2: y + 16,
+          stroke: '#b3d5fa',
+          'stroke-width': 1.2,
+        });
+    }
+  }
+  draw(svg, 'rect', {
+    width: 340,
+    height: 172,
+    rx: 10,
+    fill: '#111827',
+    opacity: 0.12,
+  });
+}
+
+let weatherSceneId = 0;
 </script>
   </body>
 </html>
