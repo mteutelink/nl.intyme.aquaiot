@@ -35,6 +35,7 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
   bindExistingControls() {
     const capabilities = [
       ...controls,
+      'stove_power_picker',
       'onoff',
       'stove_standby_button',
       'stove_fan_channel_1',
@@ -122,6 +123,7 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
       );
     }
     await this.updateStandby(stove);
+    await this.updatePowerPicker(stove);
     await this.updateFanChannels(stove);
     const power = features.read(stove, 'power_set');
     if (await this.ensure('stove_power_display', stove.supports('power_set'))) {
@@ -180,6 +182,38 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
         .trigger(this, {status});
     }
     this.lastStatus = status;
+  }
+
+  async updatePowerPicker(stove) {
+    const cap = 'stove_power_picker';
+    const key = 'power_set';
+    const register = stove.getRegister(key);
+    const min = register?.set_min ?? 1;
+    const max = register?.set_max ?? 5;
+    const step = register?.step || 1;
+    const supported = stove.canWrite(key) &&
+      Number.isInteger(min) && Number.isInteger(max) &&
+      Number.isInteger(step) && step > 0 && min >= 0 && max <= 255 && min < max;
+    if (!(await this.ensure(cap, supported))) return;
+
+    const values = [];
+    for (let level = min; level <= max; level += step) {
+      values.push({
+        id: String(level),
+        title: {en: `Level ${level}`, nl: `Stand ${level}`},
+      });
+    }
+    const ids = new Set(values.map(({id}) => id));
+    const {values: previous} = this.getCapabilityOptions(cap) ?? {};
+    if (JSON.stringify(previous) !== JSON.stringify(values)) {
+      await this.setCapabilityOptions(cap, {values});
+    }
+    this.bindControl(cap, value => {
+      if (!ids.has(value)) throw Error(this.homey.__('command_failed'));
+      return this.writeControl('stove_power', Number(value));
+    });
+    const current = String(features.read(stove, key));
+    await this.setCapabilityValue(cap, ids.has(current) ? current : null);
   }
 
   async updateFanChannels(stove) {
