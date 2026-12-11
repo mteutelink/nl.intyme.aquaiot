@@ -87,6 +87,7 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
       if (cap.endsWith('.fumes')) {
         await this.setCapabilityOptions(cap, {
           title: {en: 'Flue gas temperature', nl: 'Rookgastemperatuur'},
+          icon: '/assets/icons/fumes.svg',
         });
       }
       await this.setCapabilityValue(
