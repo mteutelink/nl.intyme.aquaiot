@@ -32,6 +32,25 @@ const registerTriggers = {
 };
 
 module.exports = class StoveDevice extends StoveConnectionDevice {
+  bindExistingControls() {
+    const capabilities = [
+      ...controls,
+      'onoff',
+      'stove_standby_button',
+      'stove_fan_channel_1',
+      'stove_fan_channel_2',
+      'stove_fan_picker_1',
+      'stove_fan_picker_2',
+    ];
+    for (const capability of capabilities) {
+      if (this.hasCapability(capability)) {
+        this.bindControl(capability, async () => {
+          throw Error(this.homey.__('disconnected'));
+        });
+      }
+    }
+  }
+
   bindControl(capability, handler) {
     const registered = this.controlHandlers.has(capability);
     this.controlHandlers.set(capability, handler);
@@ -122,7 +141,8 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
           this.hasCapability(cap) ||
           (cap === 'stove_fan' &&
             [1, 2].some(channel =>
-              this.hasCapability(`stove_fan_channel_${channel}`),
+              this.hasCapability(`stove_fan_channel_${channel}`) ||
+              this.hasCapability(`stove_fan_picker_${channel}`),
             ))
         )
           continue;
@@ -175,7 +195,18 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
         Number.isFinite(min) &&
         Number.isFinite(max) &&
         min < max;
-      if (!(await this.ensure(cap, supported))) continue;
+      const picker = `stove_fan_picker_${channel}`;
+      const options = supported ? stove.getOptions(key) : [];
+      const usePicker = supported && min === 0 && max === 6 &&
+        (register.step || 1) === 1 &&
+        options.some(({value, description}) => value === 0 && /^off$/i.test(description.trim())) &&
+        options.some(({value, description}) => value === 6 && /^(a|auto|automatic)$/i.test(description.trim()));
+      if (await this.ensure(picker, usePicker)) {
+        this.bindControl(picker, value => this.write(key, Number(value)));
+        const current = stove.getValue(key);
+        await this.setCapabilityValue(picker, Number.isInteger(current) && current >= 0 && current <= 6 ? String(current) : null);
+      }
+      if (!(await this.ensure(cap, supported && !usePicker))) continue;
       await this.setCapabilityOptions(cap, {
         min,
         max,
