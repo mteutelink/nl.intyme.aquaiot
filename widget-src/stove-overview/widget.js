@@ -3,6 +3,9 @@ function onHomeyReady(Homey) {
   const phrases = nl
     ? {
         title: 'Pelletkachel',
+        controls: 'Bediening',
+        target: 'Gewenste temperatuur',
+        noControls: 'Geen instellingen beschikbaar.',
         online: 'Online',
         turnOn: 'Kachel aanzetten',
         turnOff: 'Kachel uitzetten',
@@ -30,8 +33,13 @@ function onHomeyReady(Homey) {
   let stoves = [],
     busy = false,
     loading = false;
+  let lastHeight = 0;
   get('name').textContent = phrases.title;
   get('powerLabel').textContent = phrases.power;
+  get('controlsLabel').textContent = phrases.controls;
+  get('targetLabel').textContent = phrases.target;
+  get('powerControlLabel').textContent = phrases.power;
+  get('controlsEmpty').textContent = phrases.noControls;
   get('up').setAttribute(
     'aria-label',
     nl ? 'Vermogen verhogen' : 'Increase power',
@@ -112,6 +120,47 @@ function onHomeyReady(Homey) {
     get('up').disabled = busy || !power?.enabled || power.current >= power.max;
     get('down').disabled =
       busy || !power?.enabled || power.current <= power.min;
+    renderSelect('target', 'targetField', stove?.target, temp);
+    renderSelect('powerSelect', 'powerField', power, format);
+    get('controlsEmpty').hidden = Boolean(stove?.target || power);
+    updateHeight();
+  }
+
+  function renderSelect(id, field, control, label) {
+    const select = get(id);
+    get(field).hidden = !control;
+    select.disabled = busy || !control?.enabled;
+    if (!control) return;
+
+    const {min, max, step, current} = control;
+    const range = `${min}:${max}:${step}`;
+    if (select.dataset.range !== range) {
+      const options = [];
+      for (let index = 0; index <= Math.floor((max - min) / step + 1e-8) && index < 256; index++) {
+        const value = Number((min + index * step).toFixed(8));
+        options.push(new Option(label(value), String(value)));
+      }
+      select.replaceChildren(...options);
+      select.dataset.range = range;
+    }
+    select.value = String(Number(current?.toFixed(8)));
+  }
+
+  function updateHeight() {
+    const height = Math.ceil(get('widget').getBoundingClientRect().height);
+    if (!height || !Homey.setHeight || height === lastHeight) return;
+    lastHeight = height;
+    Promise.resolve().then(() => Homey.setHeight(height)).catch(() => {
+      if (lastHeight === height) lastHeight = 0;
+    });
+  }
+
+  function selectSetting(control, value) {
+    const stove = selectedStove();
+    if (busy || !stove?.[control]?.enabled || value === '') return;
+    return sendAdjustment({id: stove.id, control, value: Number(value)}, result => {
+      stove[control].current = result.value;
+    });
   }
 
   async function adjust(direction) {
@@ -179,7 +228,14 @@ function onHomeyReady(Homey) {
   }
 
   selector.onchange = render;
-  Homey.ready();
+  get('target').onchange = event => selectSetting('target', event.target.value);
+  get('powerSelect').onchange = event => selectSetting('power', event.target.value);
+  get('controls').addEventListener('toggle', updateHeight);
+  const height = Math.ceil(get('widget').getBoundingClientRect().height);
+  Homey.ready({height});
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(updateHeight).observe(get('widget'));
+  }
   renderWeather(null);
   refreshWeather();
   setInterval(refreshWeather, 60_000);
