@@ -57,9 +57,17 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
     this.controlHandlers.set(capability, handler);
     if (!registered) {
       this.registerCapabilityListener(capability, value =>
-        this.controlHandlers.get(capability)(value),
+        this.invokeControl(capability, value),
       );
     }
+  }
+
+  invokeControl(capability, value) {
+    const handler = this.controlHandlers.get(capability);
+    if (!this.hasCapability(capability) || !handler) {
+      throw Error(this.homey.__('unsupported'));
+    }
+    return handler(value);
   }
 
   async ensure(cap, supported) {
