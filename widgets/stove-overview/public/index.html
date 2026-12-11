@@ -12,8 +12,8 @@ main[data-day="true"] { --sky-top: #377faf; --sky-bottom: #183c54; --orb: #ffe19
 .sky { z-index: -1; inset: 0; overflow: hidden }
 .sky::before { content: ''; top: 16px; left: 18%; width: 30px; height: 30px; border-radius: 50%; background: var(--orb); box-shadow: 0 0 26px var(--orb); opacity: .8 }
 .sky::after { content: ''; inset: 0; opacity: 0; background:
-  radial-gradient(ellipse at 9% 37%, var(--cloud) 0 23%, transparent 24%) 0 12px / 230px 94px no-repeat,
-  radial-gradient(ellipse at 42% 34%, var(--cloud) 0 24%, transparent 25%) right -30px top 3px / 245px 100px no-repeat }
+  radial-gradient(ellipse at 9% 37%, var(--cloud) 0 32%, transparent 24%) 0 12px / 230px 94px no-repeat,
+  radial-gradient(ellipse at 42% 34%, var(--cloud) 0 34%, transparent 25%) right -30px top 3px / 245px 100px no-repeat }
 main:not([data-weather="clear"]) .sky::after { opacity: 1 }
 main[data-weather="rain"] .sky, main[data-weather="snow"] .sky {
   background-image: repeating-linear-gradient(118deg, transparent 0 16px, #d5eeff25 17px, transparent 19px 30px);
@@ -24,18 +24,25 @@ main[data-weather="fog"] .sky { background: linear-gradient(transparent 25%, #e1
 [hidden] { display: none !important }
 .weather strong { font-size: 15px }
 .weather a { color: inherit; font-size: 10px }
-.stove-glow { position: relative; justify-self: end; width: 235px; margin-right: -78px; transform: rotate(-5deg); filter: drop-shadow(0 0 7px #ffffff38) }
+.stove-glow { position: relative; justify-self: end; width: 198px; margin-right: -65px; transform: rotate(-5deg); filter: drop-shadow(0 0 7px #ffffff38) }
 .stove-glow.is-on { filter: drop-shadow(0 0 8px #ffaa59) drop-shadow(0 0 14px #f07b3980) }
 .stove { display: block; width: 100%; clip-path: url(#stove-outline) }
 .stove-glow:not(.is-on)::after { content: ''; position: absolute; inset: 0; clip-path: polygon(39% 25%, 50% 25%, 50% 59%, 39% 56%); background: linear-gradient(132deg, #30302d, #141413 55%, #242421); pointer-events: none }
 .details { min-width: 0; overflow-wrap: anywhere }
 #status { color: #e6ecf5; font-size: 12px }
 .gauge { position: relative; display: grid; align-content: end; justify-items: center; gap: 1px; width: min(100%, 176px); height: 88px; margin: 8px 0 0; padding-bottom: 5px }
-.gauge::before { content: ''; position: absolute; inset: 0; border: 4px solid #dfeeff86; border-bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; pointer-events: none }
+.gauge-arc { position: absolute; inset: 0 0 auto; aspect-ratio: 2; overflow: hidden; pointer-events: none }
+.gauge-arc::before { content: ''; position: absolute; inset: 0 0 auto; aspect-ratio: 1;
+  background: conic-gradient(from 270deg, #dce8f8 0 var(--sweep, 0deg), #dce8f84d var(--sweep, 0deg) 180deg, transparent 180deg);
+  border-radius: 50%; mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5.5px)); }
+.gauge-marker { position: absolute; left: var(--marker-x, 0%); top: var(--marker-y, 100%);
+  width: 10px; height: 10px; border-radius: 50%; background: #fff; transform: translate(-50%, -50%); }
+.gauge-arc:not(.has-reading) .gauge-marker { display: none }
+.gauge dl { position: relative; margin: 0; text-align: center }
 .gauge dt { font-size: 11px; color: #e6ecf5 }
 .gauge dd { margin: 0; white-space: nowrap; line-height: 1.15 }
 #room { font-size: clamp(17px, 7vw, 29px); font-weight: 700 }
-.gauge .power-reading { display: flex; align-items: baseline; gap: 4px; font-size: 13px }
+.gauge .power-reading { display: flex; justify-content: center; align-items: baseline; gap: 4px; font-size: 13px }
 .gauge .power-reading dd { font-weight: 700 }
 .arrows { display: grid; gap: 8px }
 .arrows button { width: 38px; height: 38px; border: 1px solid #625245; border-radius: 9px; color: #ffba7d; background: #211a14; font-size: 19px }
@@ -59,10 +66,10 @@ select { width: 100%; margin-top: 5px; color-scheme: dark }
     <strong id="name">Pelletkachel</strong>
     <div id="status"></div>
     <select id="device" hidden></select>
-    <dl class="gauge">
+    <div class="gauge"><div class="gauge-arc" id="arc" aria-hidden="true"><span class="gauge-marker"></span></div><dl>
       <dt id="roomLabel"></dt><dd id="room">—</dd>
       <div class="power-reading"><dt id="powerLabel"></dt><dd id="level">—</dd></div>
-    </dl>
+    </dl></div>
     <p id="message" role="status"></p>
   </div>
   <div class="stove-glow" id="stove"><img class="stove" src="./stove.png" alt=""></div>
@@ -111,7 +118,16 @@ function onHomeyReady(Homey) {
     const status = stove?.status?.trim() ?? '';
     get('status').textContent = !stove ? phrases.empty : !stove.available ? phrases.offline
       : /^(aan|uit|on|off|branden|burning|working|work)$/i.test(status) ? '' : status;
-    get('room').textContent = temp(stove?.room);
+    const room = stove?.room;
+    get('room').textContent = temp(room);
+    const arc = get('arc');
+    const hasReading = Number.isFinite(room);
+    arc.classList.toggle('has-reading', hasReading);
+    const fraction = hasReading ? Math.max(0, Math.min(1, room / 40)) : 0;
+    const angle = fraction * Math.PI;
+    arc.style.setProperty('--sweep', (fraction * 180) + 'deg');
+    arc.style.setProperty('--marker-x', (50 - 48 * Math.cos(angle)) + '%');
+    arc.style.setProperty('--marker-y', (100 - 96 * Math.sin(angle)) + '%');
     const power = stove?.power;
     get('stove').classList.toggle('is-on', stove?.available === true && stove.on === true);
     get('level').textContent = Number.isFinite(power?.current) ? format(power.current) : '—';
