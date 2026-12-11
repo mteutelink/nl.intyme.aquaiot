@@ -782,6 +782,130 @@
       "uiComponent": "sensor",
       "icon": "/assets/icons/fan.svg"
     },
+    "stove_fan_picker_1": {
+      "title": {
+        "en": "Fan",
+        "nl": "Ventilator"
+      },
+      "type": "enum",
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "icon": "/assets/icons/fan.svg",
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Off",
+            "nl": "Uit"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "1",
+            "nl": "1"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "2",
+            "nl": "2"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "3",
+            "nl": "3"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "4",
+            "nl": "4"
+          }
+        },
+        {
+          "id": "5",
+          "title": {
+            "en": "5",
+            "nl": "5"
+          }
+        },
+        {
+          "id": "6",
+          "title": {
+            "en": "Automatic",
+            "nl": "Automatisch"
+          }
+        }
+      ]
+    },
+    "stove_fan_picker_2": {
+      "title": {
+        "en": "Fan channel 2",
+        "nl": "Ventilatorkanaal 2"
+      },
+      "type": "enum",
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "icon": "/assets/icons/fan.svg",
+      "values": [
+        {
+          "id": "0",
+          "title": {
+            "en": "Off",
+            "nl": "Uit"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "1",
+            "nl": "1"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "2",
+            "nl": "2"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "3",
+            "nl": "3"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "4",
+            "nl": "4"
+          }
+        },
+        {
+          "id": "5",
+          "title": {
+            "en": "5",
+            "nl": "5"
+          }
+        },
+        {
+          "id": "6",
+          "title": {
+            "en": "Automatic",
+            "nl": "Automatisch"
+          }
+        }
+      ]
+    },
     "stove_hours": {
       "type": "number",
       "title": {
@@ -871,6 +995,17 @@
       "step": 1,
       "icon": "/assets/icons/flame-adjust.svg"
     },
+    "stove_power_display": {
+      "title": {
+        "en": "Selected power level",
+        "nl": "Ingestelde vermogensstand"
+      },
+      "type": "string",
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor",
+      "icon": "/assets/icons/flame.svg"
+    },
     "stove_power_picker": {
       "title": {
         "en": "Power",
@@ -918,17 +1053,6 @@
           }
         }
       ]
-    },
-    "stove_power_display": {
-      "title": {
-        "en": "Selected power level",
-        "nl": "Ingestelde vermogensstand"
-      },
-      "type": "string",
-      "getable": true,
-      "setable": false,
-      "uiComponent": "sensor",
-      "icon": "/assets/icons/flame.svg"
     },
     "stove_pump_status": {
       "type": "number",
@@ -1089,130 +1213,6 @@
         "nl": "°C"
       },
       "insights": true
-    },
-    "stove_fan_picker_1": {
-      "title": {
-        "en": "Fan",
-        "nl": "Ventilator"
-      },
-      "type": "enum",
-      "getable": true,
-      "setable": true,
-      "uiComponent": "picker",
-      "icon": "/assets/icons/fan.svg",
-      "values": [
-        {
-          "id": "0",
-          "title": {
-            "en": "Off",
-            "nl": "Uit"
-          }
-        },
-        {
-          "id": "1",
-          "title": {
-            "en": "1",
-            "nl": "1"
-          }
-        },
-        {
-          "id": "2",
-          "title": {
-            "en": "2",
-            "nl": "2"
-          }
-        },
-        {
-          "id": "3",
-          "title": {
-            "en": "3",
-            "nl": "3"
-          }
-        },
-        {
-          "id": "4",
-          "title": {
-            "en": "4",
-            "nl": "4"
-          }
-        },
-        {
-          "id": "5",
-          "title": {
-            "en": "5",
-            "nl": "5"
-          }
-        },
-        {
-          "id": "6",
-          "title": {
-            "en": "Automatic",
-            "nl": "Automatisch"
-          }
-        }
-      ]
-    },
-    "stove_fan_picker_2": {
-      "title": {
-        "en": "Fan channel 2",
-        "nl": "Ventilatorkanaal 2"
-      },
-      "type": "enum",
-      "getable": true,
-      "setable": true,
-      "uiComponent": "picker",
-      "icon": "/assets/icons/fan.svg",
-      "values": [
-        {
-          "id": "0",
-          "title": {
-            "en": "Off",
-            "nl": "Uit"
-          }
-        },
-        {
-          "id": "1",
-          "title": {
-            "en": "1",
-            "nl": "1"
-          }
-        },
-        {
-          "id": "2",
-          "title": {
-            "en": "2",
-            "nl": "2"
-          }
-        },
-        {
-          "id": "3",
-          "title": {
-            "en": "3",
-            "nl": "3"
-          }
-        },
-        {
-          "id": "4",
-          "title": {
-            "en": "4",
-            "nl": "4"
-          }
-        },
-        {
-          "id": "5",
-          "title": {
-            "en": "5",
-            "nl": "5"
-          }
-        },
-        {
-          "id": "6",
-          "title": {
-            "en": "Automatic",
-            "nl": "Automatisch"
-          }
-        }
-      ]
     }
   }
 }
