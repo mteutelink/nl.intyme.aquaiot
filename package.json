@@ -7,7 +7,7 @@
     "node": ">=18"
   },
   "dependencies": {
-    "micronova-agua-iot": "github:mteutelink/micronova-agua-iot#354aa84dd37ee65dee7f6532ae0cfdd45ec5ce55"
+    "micronova-agua-iot": "github:mteutelink/micronova-agua-iot#05f77e9f941fda272e9b677184ea00f74f6730fc"
   },
   "scripts": {
     "build": "node scripts/build-widgets.cjs",
