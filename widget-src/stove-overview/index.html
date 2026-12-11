@@ -13,37 +13,53 @@
         />
       </clipPath>
     </svg>
-    <header class="heading">
-      <strong id="name">Pelletkachel</strong>
-      <div class="connection">
-        <span id="availability" hidden><span class="dot"></span><span id="availabilityLabel"></span></span>
-        <button id="toggle" type="button" disabled><span aria-hidden="true">⏻</span></button>
-      </div>
-    </header>
-    <select id="device" hidden></select>
-    <main id="card" data-weather="clear">
-      <svg class="sky" id="sky" viewBox="0 0 340 172" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <div class="weather" id="weather" hidden><strong id="outside"></strong></div>
-      <div class="dial">
-        <button type="button" id="down" disabled>−</button>
-        <div class="gauge">
-          <div class="gauge-arc" id="arc" aria-hidden="true">
-            <span class="gauge-marker"></span>
-          </div>
-          <div class="gauge-reading">
-            <div id="room">—</div>
-            <div class="power-reading"><span id="powerLabel"></span> <strong id="level">—</strong></div>
-          </div>
+    <div id="widget">
+      <header class="heading">
+        <strong id="name">Pelletkachel</strong>
+        <div class="connection">
+          <span id="availability" hidden><span class="dot"></span><span id="availabilityLabel"></span></span>
+          <button id="toggle" type="button" disabled><span aria-hidden="true">⏻</span></button>
         </div>
-        <button type="button" id="up" disabled>+</button>
-      </div>
-      <div class="stove-glow" id="stove">
-        <img class="stove" src="./stove.png" alt="" />
-      </div>
-      <div id="status"></div>
-      <p id="message" role="status"></p>
-      <a id="weatherSource" href="https://open-meteo.com/" target="_blank" rel="noopener" hidden>Open-Meteo</a>
-    </main>
+      </header>
+      <select id="device" hidden></select>
+      <main id="card" data-weather="clear">
+        <svg class="sky" id="sky" viewBox="0 0 340 172" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="weather" id="weather" hidden><strong id="outside"></strong></div>
+        <div class="dial">
+          <button type="button" id="down" disabled>−</button>
+          <div class="gauge">
+            <div class="gauge-arc" id="arc" aria-hidden="true">
+              <span class="gauge-marker"></span>
+            </div>
+            <div class="gauge-reading">
+              <div id="room">—</div>
+              <div class="power-reading"><span id="powerLabel"></span> <strong id="level">—</strong></div>
+            </div>
+          </div>
+          <button type="button" id="up" disabled>+</button>
+        </div>
+        <div class="stove-glow" id="stove">
+          <img class="stove" src="./stove.png" alt="" />
+        </div>
+        <div id="status"></div>
+        <p id="message" role="status"></p>
+        <a id="weatherSource" href="https://open-meteo.com/" target="_blank" rel="noopener" hidden>Open-Meteo</a>
+      </main>
+      <details id="controls">
+        <summary id="controlsLabel"></summary>
+        <div class="control-fields">
+          <label id="targetField" hidden>
+            <span id="targetLabel"></span>
+            <select id="target"></select>
+          </label>
+          <label id="powerField" hidden>
+            <span id="powerControlLabel"></span>
+            <select id="powerSelect"></select>
+          </label>
+          <p id="controlsEmpty" hidden></p>
+        </div>
+      </details>
+    </div>
     <!-- widget.js -->
   </body>
 </html>
