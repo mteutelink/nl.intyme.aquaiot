@@ -276,8 +276,43 @@ main:has(#message:not(:empty)) #status {
 #level {
   color: #ffb671;
 }
-select {
+#device {
   width: calc(100% - 16px);
   margin: 0 8px 4px;
+  color-scheme: dark;
+}
+
+#widget {
+  display: flow-root;
+}
+
+#controls {
+  margin: 0 8px 8px;
+  padding: 4px 8px;
+  border: 1px solid #474b58;
+  border-radius: 9px;
+}
+
+#controls summary {
+  padding: 4px 0;
+  color: #dce8f8;
+  cursor: pointer;
+}
+
+.control-fields {
+  display: grid;
+  gap: 6px;
+  padding: 4px 0 6px;
+}
+
+.control-fields label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.control-fields select {
+  max-width: 50%;
   color-scheme: dark;
 }
