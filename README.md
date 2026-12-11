@@ -33,3 +33,7 @@ Edit the app manifest in `.homeycompose/app.json`, with driver, Flow and widget 
 Edit dashboard markup, styles and browser code in `widget-src/stove-overview`. Run `npm run build` to regenerate the widget HTML, or `npm run format` to format and rebuild it. Run `npm run format:check` to check formatting and declaration spacing.
 
 The Micronova library handles the stove protocol. The Homey app manages device settings, polling, capabilities, Flows and the widget.
+
+## One-off Bluetooth read test
+
+Set `BLE_READ_TEST_DEVICE` in your local `env.json` to the stove's Agua device ID (the `id` in Homey pairing data). Set it to `single` if you have exactly one paired stove. Start with `homey app run --remote`. This disables cloud polling and stove commands in this app instance. The selected stove needs a Bluetooth profile already saved by an earlier setup. The test stops if the profile is missing. Remove the environment key and restart to resume normal cloud operation.

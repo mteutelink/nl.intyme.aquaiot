@@ -19,7 +19,8 @@
     "climate"
   ],
   "permissions": [
-    "homey:manager:geolocation"
+    "homey:manager:geolocation",
+    "homey:wireless:ble"
   ],
   "author": {
     "name": "M.G.B. Teutelink"
