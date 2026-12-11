@@ -283,9 +283,44 @@ main:has(#message:not(:empty)) #status {
 #level {
   color: #ffb671;
 }
-select {
+#device {
   width: calc(100% - 16px);
   margin: 0 8px 4px;
+  color-scheme: dark;
+}
+
+#widget {
+  display: flow-root;
+}
+
+#controls {
+  margin: 0 8px 8px;
+  padding: 4px 8px;
+  border: 1px solid #474b58;
+  border-radius: 9px;
+}
+
+#controls summary {
+  padding: 4px 0;
+  color: #dce8f8;
+  cursor: pointer;
+}
+
+.control-fields {
+  display: grid;
+  gap: 6px;
+  padding: 4px 0 6px;
+}
+
+.control-fields label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.control-fields select {
+  max-width: 50%;
   color-scheme: dark;
 }
 </style>
@@ -298,43 +333,62 @@ select {
         />
       </clipPath>
     </svg>
-    <header class="heading">
-      <strong id="name">Pelletkachel</strong>
-      <div class="connection">
-        <span id="availability" hidden><span class="dot"></span><span id="availabilityLabel"></span></span>
-        <button id="toggle" type="button" disabled><span aria-hidden="true">⏻</span></button>
-      </div>
-    </header>
-    <select id="device" hidden></select>
-    <main id="card" data-weather="clear">
-      <svg class="sky" id="sky" viewBox="0 0 340 172" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <div class="weather" id="weather" hidden><strong id="outside"></strong></div>
-      <div class="dial">
-        <button type="button" id="down" disabled>−</button>
-        <div class="gauge">
-          <div class="gauge-arc" id="arc" aria-hidden="true">
-            <span class="gauge-marker"></span>
-          </div>
-          <div class="gauge-reading">
-            <div id="room">—</div>
-            <div class="power-reading"><span id="powerLabel"></span> <strong id="level">—</strong></div>
-          </div>
+    <div id="widget">
+      <header class="heading">
+        <strong id="name">Pelletkachel</strong>
+        <div class="connection">
+          <span id="availability" hidden><span class="dot"></span><span id="availabilityLabel"></span></span>
+          <button id="toggle" type="button" disabled><span aria-hidden="true">⏻</span></button>
         </div>
-        <button type="button" id="up" disabled>+</button>
-      </div>
-      <div class="stove-glow" id="stove">
-        <img class="stove" src="./stove.png" alt="" />
-      </div>
-      <div id="status"></div>
-      <p id="message" role="status"></p>
-      <a id="weatherSource" href="https://open-meteo.com/" target="_blank" rel="noopener" hidden>Open-Meteo</a>
-    </main>
+      </header>
+      <select id="device" hidden></select>
+      <main id="card" data-weather="clear">
+        <svg class="sky" id="sky" viewBox="0 0 340 172" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="weather" id="weather" hidden><strong id="outside"></strong></div>
+        <div class="dial">
+          <button type="button" id="down" disabled>−</button>
+          <div class="gauge">
+            <div class="gauge-arc" id="arc" aria-hidden="true">
+              <span class="gauge-marker"></span>
+            </div>
+            <div class="gauge-reading">
+              <div id="room">—</div>
+              <div class="power-reading"><span id="powerLabel"></span> <strong id="level">—</strong></div>
+            </div>
+          </div>
+          <button type="button" id="up" disabled>+</button>
+        </div>
+        <div class="stove-glow" id="stove">
+          <img class="stove" src="./stove.png" alt="" />
+        </div>
+        <div id="status"></div>
+        <p id="message" role="status"></p>
+        <a id="weatherSource" href="https://open-meteo.com/" target="_blank" rel="noopener" hidden>Open-Meteo</a>
+      </main>
+      <details id="controls">
+        <summary id="controlsLabel"></summary>
+        <div class="control-fields">
+          <label id="targetField" hidden>
+            <span id="targetLabel"></span>
+            <select id="target"></select>
+          </label>
+          <label id="powerField" hidden>
+            <span id="powerControlLabel"></span>
+            <select id="powerSelect"></select>
+          </label>
+          <p id="controlsEmpty" hidden></p>
+        </div>
+      </details>
+    </div>
     <script>
 function onHomeyReady(Homey) {
   const nl = (Homey.getLanguage?.() || navigator.language).startsWith('nl');
   const phrases = nl
     ? {
         title: 'Pelletkachel',
+        controls: 'Bediening',
+        target: 'Gewenste temperatuur',
+        noControls: 'Geen instellingen beschikbaar.',
         online: 'Online',
         turnOn: 'Kachel aanzetten',
         turnOff: 'Kachel uitzetten',
@@ -362,8 +416,13 @@ function onHomeyReady(Homey) {
   let stoves = [],
     busy = false,
     loading = false;
+  let lastHeight = 0;
   get('name').textContent = phrases.title;
   get('powerLabel').textContent = phrases.power;
+  get('controlsLabel').textContent = phrases.controls;
+  get('targetLabel').textContent = phrases.target;
+  get('powerControlLabel').textContent = phrases.power;
+  get('controlsEmpty').textContent = phrases.noControls;
   get('up').setAttribute(
     'aria-label',
     nl ? 'Vermogen verhogen' : 'Increase power',
@@ -444,6 +503,47 @@ function onHomeyReady(Homey) {
     get('up').disabled = busy || !power?.enabled || power.current >= power.max;
     get('down').disabled =
       busy || !power?.enabled || power.current <= power.min;
+    renderSelect('target', 'targetField', stove?.target, temp);
+    renderSelect('powerSelect', 'powerField', power, format);
+    get('controlsEmpty').hidden = Boolean(stove?.target || power);
+    updateHeight();
+  }
+
+  function renderSelect(id, field, control, label) {
+    const select = get(id);
+    get(field).hidden = !control;
+    select.disabled = busy || !control?.enabled;
+    if (!control) return;
+
+    const {min, max, step, current} = control;
+    const range = `${min}:${max}:${step}`;
+    if (select.dataset.range !== range) {
+      const options = [];
+      for (let index = 0; index <= Math.floor((max - min) / step + 1e-8) && index < 256; index++) {
+        const value = Number((min + index * step).toFixed(8));
+        options.push(new Option(label(value), String(value)));
+      }
+      select.replaceChildren(...options);
+      select.dataset.range = range;
+    }
+    select.value = String(Number(current?.toFixed(8)));
+  }
+
+  function updateHeight() {
+    const height = Math.ceil(get('widget').getBoundingClientRect().height);
+    if (!height || !Homey.setHeight || height === lastHeight) return;
+    lastHeight = height;
+    Promise.resolve().then(() => Homey.setHeight(height)).catch(() => {
+      if (lastHeight === height) lastHeight = 0;
+    });
+  }
+
+  function selectSetting(control, value) {
+    const stove = selectedStove();
+    if (busy || !stove?.[control]?.enabled || value === '') return;
+    return sendAdjustment({id: stove.id, control, value: Number(value)}, result => {
+      stove[control].current = result.value;
+    });
   }
 
   async function adjust(direction) {
@@ -511,7 +611,14 @@ function onHomeyReady(Homey) {
   }
 
   selector.onchange = render;
-  Homey.ready();
+  get('target').onchange = event => selectSetting('target', event.target.value);
+  get('powerSelect').onchange = event => selectSetting('power', event.target.value);
+  get('controls').addEventListener('toggle', updateHeight);
+  const height = Math.ceil(get('widget').getBoundingClientRect().height);
+  Homey.ready({height});
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(updateHeight).observe(get('widget'));
+  }
   renderWeather(null);
   refreshWeather();
   setInterval(refreshWeather, 60_000);
