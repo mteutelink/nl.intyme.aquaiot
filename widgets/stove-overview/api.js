@@ -32,7 +32,7 @@ function describe(device) {
     available: device.getAvailable(),
     status: value('stove_status'),
     room: value('measure_temperature'),
-    on: value('onoff') === true,
+    on: value('onoff'),
     power,
   };
 }
@@ -93,6 +93,15 @@ module.exports = {
     const device = devices(homey).find(
       stove => String(stove.getData().id) === body.id,
     );
+    if (typeof body.on === 'boolean') {
+      if (!device?.getAvailable() || !device.hasCapability('onoff')) {
+        throw Error('Stove switch unavailable');
+      }
+      await device.command(stove =>
+        device.sendCommand(() => stove.setOn(body.on)),
+      );
+      return {on: body.on};
+    }
     const power = device && describe(device).power;
     const value = body.value;
     if (
