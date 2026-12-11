@@ -8,24 +8,6 @@ function describe(device) {
       ? device.getCapabilityValue(capability)
       : null;
 
-  let power = null;
-  if (device.hasCapability('stove_power')) {
-    const current = value('stove_power');
-    const {
-      min,
-      max,
-      step = 1,
-    } = device.getCapabilityOptions('stove_power') ?? {};
-    if ([min, max, step].every(Number.isFinite) && min < max && step > 0) {
-      power = {
-        current,
-        min,
-        max,
-        step,
-        enabled: device.getAvailable() && Number.isFinite(current),
-      };
-    }
-  }
   return {
     id: String(device.getData().id),
     name: device.getName(),
@@ -33,8 +15,19 @@ function describe(device) {
     status: value('stove_status'),
     room: value('measure_temperature'),
     on: value('onoff'),
-    power,
+    power: numericControl(device, 'stove_power'),
+    target: numericControl(device, 'target_temperature'),
   };
+}
+
+function numericControl(device, capability) {
+  if (!device.hasCapability(capability)) return null;
+  const current = device.getCapabilityValue(capability);
+  const {min, max, step = 1} = device.getCapabilityOptions(capability) ?? {};
+  if (![min, max, step].every(Number.isFinite) || min >= max || step <= 0) {
+    return null;
+  }
+  return {current, min, max, step, enabled: device.getAvailable() && Number.isFinite(current)};
 }
 
 let weatherCache = {expires: 0, request: null};
@@ -102,20 +95,21 @@ module.exports = {
       );
       return {on: body.on};
     }
-    const power = device && describe(device).power;
+    const capability = body.control === 'target' ? 'target_temperature' : 'stove_power';
+    const control = device && numericControl(device, capability);
     const value = body.value;
     if (
-      !power?.enabled ||
+      !control?.enabled ||
       !Number.isFinite(value) ||
-      value < power.min ||
-      value > power.max
+      value < control.min ||
+      value > control.max
     ) {
       throw Error('Power adjustment unavailable');
     }
-    const position = (value - power.min) / power.step;
+    const position = (value - control.min) / control.step;
     if (Math.abs(position - Math.round(position)) > 1e-6)
       throw Error('Invalid power step');
-    await device.writeControl('stove_power', value);
+    await device.writeControl(capability, value);
     return {value};
   },
 };
