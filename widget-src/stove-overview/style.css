@@ -10,78 +10,62 @@ body {
     sans-serif;
 }
 main {
-  --sky-top: #182942;
-  --sky-bottom: #101823;
-  --orb: #dce8f8;
-  --cloud: #a6b7cd55;
   position: relative;
   isolation: isolate;
   min-height: 174px;
   margin: 0 8px 8px;
   border-radius: 16px;
   padding: 42px 10px 24px;
-  background: linear-gradient(155deg, var(--sky-top), var(--sky-bottom));
+  background: #111a2b;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(48px, 19vw, 94px);
   align-items: center;
   gap: 4px;
   overflow: hidden;
 }
-main[data-day='true'] {
-  --sky-top: #377faf;
-  --sky-bottom: #183c54;
-  --orb: #ffe192;
-  --cloud: #f0f8ff70;
-}
-.sky,
-.sky::before,
-.sky::after {
-  position: absolute;
-  pointer-events: none;
-}
 .sky {
+  position: absolute;
   z-index: -1;
   inset: 0;
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-.sky::before {
-  content: '';
-  top: 16px;
-  left: 18%;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--orb);
-  box-shadow: 0 0 26px var(--orb);
-  opacity: 0.8;
+
+.weather-cloud {
+  animation: weather-drift 20s ease-in-out infinite alternate;
 }
-.sky::after {
-  content: '';
-  inset: 0;
-  opacity: 0;
-  background:
-    radial-gradient(ellipse at 10% 100%, var(--cloud) 52%, transparent 53%) left top 8px / 36% 38px no-repeat,
-    radial-gradient(ellipse at 65% 100%, var(--cloud) 64%, transparent 65%) right top 3px / 54% 46px no-repeat;
+
+.weather-snow {
+  animation: weather-snowfall 6s linear infinite;
 }
-main:not([data-weather='clear']) .sky::after {
-  opacity: 1;
+
+.weather-rain {
+  animation: weather-rainfall 1.5s linear infinite;
 }
-main[data-weather='rain'] .sky,
-main[data-weather='snow'] .sky {
-  background-image: repeating-linear-gradient(
-    118deg,
-    transparent 0 16px,
-    #d5eeff25 17px,
-    transparent 19px 30px
-  );
+
+@keyframes weather-drift {
+  to { transform: translateX(15px); }
 }
-main[data-weather='snow'] .sky {
-  background-image: radial-gradient(circle, #fff8 1px, transparent 1.8px);
-  background-size: 19px 23px;
+
+@keyframes weather-snowfall {
+  from { transform: translateY(-60px); }
+  to { transform: translate(15px, 70px); }
 }
-main[data-weather='fog'] .sky {
-  background: linear-gradient(transparent 25%, #e1ebf054 45%, transparent 85%);
+
+@keyframes weather-rainfall {
+  from { transform: translate(15px, -60px); }
+  to { transform: translate(-15px, 60px); }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-cloud,
+  .weather-snow,
+  .weather-rain {
+    animation: none;
+  }
+}
+
 .heading {
   display: flex;
   justify-content: space-between;
@@ -155,20 +139,22 @@ main[data-weather='fog'] .sky {
 
 .dial {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  grid-template-columns: 38px minmax(0, 176px) 38px;
+  justify-self: center;
+  width: min(100%, 252px);
   align-items: center;
   justify-items: center;
-  gap: 4px;
+  gap: 0;
 }
 
 .dial button {
-  width: 28px;
-  height: 36px;
+  width: 38px;
+  height: 44px;
   padding: 0;
   border: 0;
   background: transparent;
   color: #fff;
-  font: 700 28px/1 system-ui, sans-serif;
+  font: 800 clamp(32px, 11vw, 44px)/1 system-ui, sans-serif;
 }
 
 button:disabled {
