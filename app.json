@@ -865,11 +865,59 @@
       "type": "number",
       "getable": true,
       "setable": true,
-      "uiComponent": "slider",
+      "uiComponent": null,
       "min": 0,
       "max": 10,
       "step": 1,
       "icon": "/assets/icons/flame-adjust.svg"
+    },
+    "stove_power_picker": {
+      "title": {
+        "en": "Power",
+        "nl": "Vermogen"
+      },
+      "type": "enum",
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "icon": "/assets/icons/flame.svg",
+      "values": [
+        {
+          "id": "1",
+          "title": {
+            "en": "Level 1",
+            "nl": "Stand 1"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Level 2",
+            "nl": "Stand 2"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "Level 3",
+            "nl": "Stand 3"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "Level 4",
+            "nl": "Stand 4"
+          }
+        },
+        {
+          "id": "5",
+          "title": {
+            "en": "Level 5",
+            "nl": "Stand 5"
+          }
+        }
+      ]
     },
     "stove_power_display": {
       "title": {
