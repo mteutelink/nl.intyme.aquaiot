@@ -46,7 +46,7 @@
         <a id="weatherSource" href="https://open-meteo.com/" target="_blank" rel="noopener" hidden>Open-Meteo</a>
       </main>
       <details id="controls">
-        <summary id="controlsLabel"></summary>
+        <summary><span id="controlsLabel">Bediening</span></summary>
         <div class="control-fields">
           <label id="targetField" hidden>
             <span id="targetLabel"></span>
@@ -56,6 +56,17 @@
             <span id="powerControlLabel"></span>
             <select id="powerSelect"></select>
           </label>
+          <label id="fanField" hidden>
+            <span id="fanLabel">Ventilator</span>
+            <select id="fan"></select>
+          </label>
+          <div class="standby-field" id="standbyField" hidden>
+            <div>
+              <strong id="standbyLabel">Stand-bymodus</strong>
+              <div id="standbyValue"></div>
+            </div>
+            <button type="button" id="standby">Wisselen</button>
+          </div>
           <p id="controlsEmpty" hidden></p>
         </div>
       </details>
