@@ -195,7 +195,10 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
     const supported = stove.canWrite(key) &&
       Number.isInteger(min) && Number.isInteger(max) &&
       Number.isInteger(step) && step > 0 && min >= 0 && max <= 255 && min < max;
-    if (!(await this.ensure(cap, supported))) return;
+    if (!(await this.ensure(cap, supported))) {
+      this.powerPickerRange = undefined;
+      return;
+    }
 
     const values = [];
     for (let level = min; level <= max; level += step) {
@@ -205,9 +208,10 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
       });
     }
     const ids = new Set(values.map(({id}) => id));
-    const {values: previous} = this.getCapabilityOptions(cap) ?? {};
-    if (JSON.stringify(previous) !== JSON.stringify(values)) {
+    const range = `${min}:${max}:${step}`;
+    if (this.powerPickerRange !== range) {
       await this.setCapabilityOptions(cap, {values});
+      this.powerPickerRange = range;
     }
     this.bindControl(cap, value => {
       if (!ids.has(value)) throw Error(this.homey.__('command_failed'));
