@@ -5,8 +5,7 @@
   },
   "class": "heater",
   "connectivity": [
-    "cloud",
-    "ble"
+    "cloud"
   ],
   "capabilities": [
     "stove_status"

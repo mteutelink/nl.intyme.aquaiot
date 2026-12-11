@@ -1,37 +1,5 @@
 [
   {
-    "id": "connection_mode",
-    "type": "dropdown",
-    "label": {
-      "nl": "Verbinding",
-      "en": "Connection"
-    },
-    "value": "cloud",
-    "values": [
-      {
-        "id": "auto",
-        "label": {
-          "nl": "Automatisch (Bluetooth eerst)",
-          "en": "Automatic (Bluetooth first)"
-        }
-      },
-      {
-        "id": "cloud",
-        "label": {
-          "en": "Nordic Fire cloud",
-          "nl": "Nordic Fire-cloud"
-        }
-      },
-      {
-        "id": "bluetooth",
-        "label": {
-          "en": "Bluetooth (local)",
-          "nl": "Bluetooth (lokaal)"
-        }
-      }
-    ]
-  },
-  {
     "id": "poll_interval",
     "type": "number",
     "label": {

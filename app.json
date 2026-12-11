@@ -19,7 +19,6 @@
     "climate"
   ],
   "permissions": [
-    "homey:wireless:ble",
     "homey:manager:geolocation"
   ],
   "author": {
@@ -546,8 +545,7 @@
       },
       "class": "heater",
       "connectivity": [
-        "cloud",
-        "ble"
+        "cloud"
       ],
       "capabilities": [
         "stove_status"
@@ -603,38 +601,6 @@
       },
       "id": "pellet-stove",
       "settings": [
-        {
-          "id": "connection_mode",
-          "type": "dropdown",
-          "label": {
-            "nl": "Verbinding",
-            "en": "Connection"
-          },
-          "value": "cloud",
-          "values": [
-            {
-              "id": "auto",
-              "label": {
-                "nl": "Automatisch (Bluetooth eerst)",
-                "en": "Automatic (Bluetooth first)"
-              }
-            },
-            {
-              "id": "cloud",
-              "label": {
-                "en": "Nordic Fire cloud",
-                "nl": "Nordic Fire-cloud"
-              }
-            },
-            {
-              "id": "bluetooth",
-              "label": {
-                "en": "Bluetooth (local)",
-                "nl": "Bluetooth (lokaal)"
-              }
-            }
-          ]
-        },
         {
           "id": "poll_interval",
           "type": "number",
