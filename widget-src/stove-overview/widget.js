@@ -4,6 +4,11 @@ function onHomeyReady(Homey) {
     ? {
         title: 'Pelletkachel',
         controls: 'Bediening',
+        fan: 'Ventilator',
+        off: 'Uit',
+        auto: 'Automatisch',
+        standby: 'Stand-bymodus',
+        change: 'Wisselen',
         target: 'Gewenste temperatuur',
         noControls: 'Geen instellingen beschikbaar.',
         online: 'Online',
@@ -38,6 +43,9 @@ function onHomeyReady(Homey) {
   get('powerLabel').textContent = phrases.power;
   get('controlsLabel').textContent = phrases.controls;
   get('targetLabel').textContent = phrases.target;
+  get('fanLabel').textContent = phrases.fan;
+  get('standbyLabel').textContent = phrases.standby;
+  get('standby').textContent = phrases.change;
   get('powerControlLabel').textContent = phrases.power;
   get('controlsEmpty').textContent = phrases.noControls;
   get('up').setAttribute(
@@ -122,7 +130,17 @@ function onHomeyReady(Homey) {
       busy || !power?.enabled || power.current <= power.min;
     renderSelect('target', 'targetField', stove?.target, temp);
     renderSelect('powerSelect', 'powerField', power, format);
-    get('controlsEmpty').hidden = Boolean(stove?.target || power);
+    const fan = stove?.fan;
+    renderSelect('fan', 'fanField', fan, value => {
+      if (value === 0) return phrases.off;
+      if (fan.automatic && value === 6) return phrases.auto;
+      return format(value);
+    });
+    const standby = stove?.standby;
+    get('standbyField').hidden = !standby;
+    get('standbyValue').textContent = standby?.current ?? '—';
+    get('standby').disabled = busy || !standby?.enabled || !standby.current;
+    get('controlsEmpty').hidden = Boolean(stove?.target || power || fan || standby);
     updateHeight();
   }
 
@@ -133,7 +151,7 @@ function onHomeyReady(Homey) {
     if (!control) return;
 
     const {min, max, step, current} = control;
-    const range = `${min}:${max}:${step}`;
+    const range = `${min}:${max}:${step}:${Boolean(control.automatic)}`;
     if (select.dataset.range !== range) {
       const options = [];
       for (let index = 0; index <= Math.floor((max - min) / step + 1e-8) && index < 256; index++) {
@@ -228,6 +246,13 @@ function onHomeyReady(Homey) {
   }
 
   selector.onchange = render;
+  get('fan').onchange = event => selectSetting('fan', event.target.value);
+  get('standby').onclick = async () => {
+    const stove = selectedStove();
+    if (busy || !stove?.standby?.enabled || !stove.standby.current) return;
+    await sendAdjustment({id: stove.id, control: 'standby'}, () => {});
+    await refresh();
+  };
   get('target').onchange = event => selectSetting('target', event.target.value);
   get('powerSelect').onchange = event => selectSetting('power', event.target.value);
   get('controls').addEventListener('toggle', updateHeight);
