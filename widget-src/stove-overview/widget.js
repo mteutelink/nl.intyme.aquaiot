@@ -3,7 +3,9 @@ function onHomeyReady(Homey) {
   const phrases = nl
     ? {
         title: 'Pelletkachel',
-        room: 'Kamer',
+        online: 'Online',
+        turnOn: 'Kachel aanzetten',
+        turnOff: 'Kachel uitzetten',
         power: 'Vermogen',
         offline: 'Onbereikbaar',
         empty: 'Koppel een kachel in Homey.',
@@ -12,11 +14,13 @@ function onHomeyReady(Homey) {
       }
     : {
         title: 'Pellet stove',
-        room: 'Room',
+        online: 'Online',
+        turnOn: 'Turn stove on',
+        turnOff: 'Turn stove off',
         power: 'Power',
         offline: 'Unavailable',
         empty: 'Pair a stove in Homey.',
-        failed: 'Power update failed.',
+        failed: 'Could not apply change.',
         readFailed: 'Could not load status.',
       };
 
@@ -27,7 +31,6 @@ function onHomeyReady(Homey) {
     busy = false,
     loading = false;
   get('name').textContent = phrases.title;
-  get('roomLabel').textContent = phrases.room;
   get('powerLabel').textContent = phrases.power;
   get('up').setAttribute(
     'aria-label',
@@ -62,7 +65,7 @@ function onHomeyReady(Homey) {
               ? 'rain'
               : 'cloud';
     get('weather').hidden = !weather;
-    get('outsideLabel').textContent = nl ? 'Buiten' : 'Outside';
+    get('weatherSource').hidden = !weather;
     get('outside').textContent = temp(weather?.temperature);
   }
 
@@ -77,11 +80,21 @@ function onHomeyReady(Homey) {
   function render() {
     const stove = selectedStove();
     get('name').textContent = stove?.name || phrases.title;
+    const availability = get('availability');
+    availability.hidden = !stove;
+    availability.dataset.online = String(stove?.available === true);
+    get('availabilityLabel').textContent = stove?.available
+      ? phrases.online
+      : phrases.offline;
+    const toggle = get('toggle');
+    toggle.disabled = busy || !stove?.available || typeof stove?.on !== 'boolean';
+    toggle.setAttribute('aria-pressed', String(stove?.on === true));
+    toggle.setAttribute('aria-label', stove?.on ? phrases.turnOff : phrases.turnOn);
     const status = stove?.status?.trim() ?? '';
     get('status').textContent = !stove
       ? phrases.empty
       : !stove.available
-        ? phrases.offline
+        ? ''
         : /^(aan|uit|on|off|branden|burning|working|work)$/i.test(status)
           ? ''
           : status;
@@ -110,19 +123,25 @@ function onHomeyReady(Homey) {
 
   async function adjust(direction) {
     const stove = selectedStove();
-    const power = stove.power;
+    const power = stove?.power;
+    if (busy || !power?.enabled) return;
     const value = Number(
       Math.max(
         power.min,
         Math.min(power.max, power.current + direction * power.step),
       ).toFixed(8),
     );
+    await sendAdjustment({id: stove.id, value}, result => {
+      power.current = result.value;
+    });
+  }
+
+  async function sendAdjustment(payload, apply) {
     busy = true;
     get('message').textContent = '';
     render();
     try {
-      const result = await Homey.api('POST', '/adjust', {id: stove.id, value});
-      power.current = result.value;
+      apply(await Homey.api('POST', '/adjust', payload));
     } catch {
       get('message').textContent = phrases.failed;
     } finally {
@@ -130,6 +149,14 @@ function onHomeyReady(Homey) {
       render();
     }
   }
+
+  get('toggle').onclick = () => {
+    const stove = selectedStove();
+    if (busy || !stove?.available || typeof stove?.on !== 'boolean') return;
+    return sendAdjustment({id: stove.id, on: !stove.on}, result => {
+      stove.on = result.on;
+    });
+  };
 
   get('up').onclick = () => adjust(1);
   get('down').onclick = () => adjust(-1);
