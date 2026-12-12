@@ -306,8 +306,7 @@ main:has(#message:not(:empty)) #status {
   padding: 4px 0 6px;
 }
 
-.control-fields label,
-.standby-field {
+.control-fields label {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -317,17 +316,4 @@ main:has(#message:not(:empty)) #status {
 .control-fields select {
   max-width: 50%;
   color-scheme: dark;
-}
-
-.standby-field button {
-  padding: 5px 8px;
-  color: inherit;
-  background: #2b2e39;
-  border: 1px solid #474b58;
-  border-radius: 6px;
-}
-
-#standbyValue {
-  color: #b6bece;
-  font-size: 12px;
 }

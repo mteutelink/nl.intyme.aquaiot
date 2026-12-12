@@ -18,8 +18,8 @@ function describe(device) {
     power: numericControl(device, 'stove_power'),
     target: numericControl(device, 'target_temperature'),
     fan: fanControl(device),
-    standby: device.hasCapability('stove_standby_button')
-      ? {current: value('stove_standby_display'), enabled: device.getAvailable()}
+    standby: device.hasCapability('stove_standby_mode')
+      ? {current: value('stove_standby_mode'), enabled: device.getAvailable()}
       : null,
   };
 }
@@ -133,8 +133,8 @@ module.exports = {
     }
     if (body.control === 'standby') {
       if (!device?.getAvailable()) throw Error('Stove unavailable');
-      await device.invokeControl('stove_standby_button');
-      return {};
+      await device.invokeControl('stove_standby_mode', body.value);
+      return {value: body.value};
     }
     if (body.control === 'fan') {
       const fan = device && fanControl(device);

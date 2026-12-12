@@ -3,12 +3,13 @@ function onHomeyReady(Homey) {
   const phrases = nl
     ? {
         title: 'Pelletkachel',
-        controls: 'Bediening',
+        controls: 'Kachelinstellingen',
         fan: 'Ventilator',
         off: 'Uit',
         auto: 'Automatisch',
-        standby: 'Stand-bymodus',
-        change: 'Wisselen',
+        standby: 'Bij gewenste temperatuur',
+        modulate: 'Op laag vermogen doorbranden',
+        autoRestart: 'Automatisch uitdoven en herstarten',
         target: 'Gewenste temperatuur',
         noControls: 'Geen instellingen beschikbaar.',
         online: 'Online',
@@ -22,6 +23,15 @@ function onHomeyReady(Homey) {
       }
     : {
         title: 'Pellet stove',
+        controls: 'Stove settings',
+        fan: 'Fan speed',
+        off: 'Off',
+        auto: 'Automatic',
+        standby: 'At the target temperature',
+        modulate: 'Keep burning at low power',
+        autoRestart: 'Stop and restart automatically',
+        target: 'Target temperature',
+        noControls: 'No settings available.',
         online: 'Online',
         turnOn: 'Turn stove on',
         turnOff: 'Turn stove off',
@@ -45,8 +55,11 @@ function onHomeyReady(Homey) {
   get('targetLabel').textContent = phrases.target;
   get('fanLabel').textContent = phrases.fan;
   get('standbyLabel').textContent = phrases.standby;
-  get('standby').textContent = phrases.change;
-  get('powerControlLabel').textContent = phrases.power;
+  const standbySelect = get('standby');
+  standbySelect.replaceChildren(
+    new Option(phrases.modulate, 'modulate'),
+    new Option(phrases.autoRestart, 'auto_restart'),
+  );
   get('controlsEmpty').textContent = phrases.noControls;
   get('up').setAttribute(
     'aria-label',
@@ -129,7 +142,6 @@ function onHomeyReady(Homey) {
     get('down').disabled =
       busy || !power?.enabled || power.current <= power.min;
     renderSelect('target', 'targetField', stove?.target, temp);
-    renderSelect('powerSelect', 'powerField', power, format);
     const fan = stove?.fan;
     renderSelect('fan', 'fanField', fan, value => {
       if (value === 0) return phrases.off;
@@ -138,9 +150,9 @@ function onHomeyReady(Homey) {
     });
     const standby = stove?.standby;
     get('standbyField').hidden = !standby;
-    get('standbyValue').textContent = standby?.current ?? '—';
-    get('standby').disabled = busy || !standby?.enabled || !standby.current;
-    get('controlsEmpty').hidden = Boolean(stove?.target || power || fan || standby);
+    standbySelect.value = standby?.current ?? '';
+    standbySelect.disabled = busy || !standby?.enabled;
+    get('controlsEmpty').hidden = Boolean(stove?.target || fan || standby);
     updateHeight();
   }
 
@@ -247,14 +259,15 @@ function onHomeyReady(Homey) {
 
   selector.onchange = render;
   get('fan').onchange = event => selectSetting('fan', event.target.value);
-  get('standby').onclick = async () => {
+  standbySelect.onchange = () => {
     const stove = selectedStove();
-    if (busy || !stove?.standby?.enabled || !stove.standby.current) return;
-    await sendAdjustment({id: stove.id, control: 'standby'}, () => {});
-    await refresh();
+    const value = standbySelect.value;
+    if (busy || !stove?.standby?.enabled || !value) return;
+    return sendAdjustment({id: stove.id, control: 'standby', value}, result => {
+      stove.standby.current = result.value;
+    });
   };
   get('target').onchange = event => selectSetting('target', event.target.value);
-  get('powerSelect').onchange = event => selectSetting('power', event.target.value);
   get('controls').addEventListener('toggle', updateHeight);
   const height = Math.ceil(get('widget').getBoundingClientRect().height);
   Homey.ready({height});

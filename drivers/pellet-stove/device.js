@@ -37,7 +37,7 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
       ...controls,
       'stove_power_picker',
       'onoff',
-      'stove_standby_button',
+      'stove_standby_mode',
       'stove_fan_channel_1',
       'stove_fan_channel_2',
       'stove_fan_picker_1',
@@ -146,7 +146,7 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
       for (const [cap, pattern] of Object.entries({
         stove_power: /power/,
         stove_fan: /vent|fan|canalization/,
-        stove_standby_button: /stand.?by/,
+        stove_standby_mode: /stand.?by/,
       })) {
         if (
           this.hasCapability(cap) ||
@@ -285,30 +285,21 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
       off !== undefined &&
       on !== off;
     await this.ensure('stove_standby', false);
-    await this.ensure('stove_standby_mode', false);
+    await this.ensure('stove_standby_button', false);
     await this.ensure('stove_standby_display', supported);
-    if (!(await this.ensure('stove_standby_button', supported))) return;
-    this.bindControl('stove_standby_button', () =>
-      this.command(async current => {
-        await this.sendCommand(() => current.refresh());
-        const value = features.read(current, key);
-        if (value !== on && value !== off)
-          throw Error(this.homey.__('standby_unknown'));
-        await this.sendCommand(() =>
-          current.setRegister(key, value === on ? off : on),
-        );
-      }),
-    );
+    if (!(await this.ensure('stove_standby_mode', supported))) return;
+    this.bindControl('stove_standby_mode', mode => {
+      if (mode !== 'modulate' && mode !== 'auto_restart') {
+        throw Error(this.homey.__('standby_invalid'));
+      }
+      return this.write(key, mode === 'auto_restart' ? on : off);
+    });
     const value = features.read(stove, key);
-    const label =
-      value === on
-        ? 'standby_auto_restart'
-        : value === off
-          ? 'standby_modulate'
-          : null;
+    const mode = value === on ? 'auto_restart' : value === off ? 'modulate' : null;
+    await this.setCapabilityValue('stove_standby_mode', mode);
     await this.setCapabilityValue(
       'stove_standby_display',
-      label ? this.homey.__(label) : null,
+      mode ? this.homey.__(`standby_${mode}`) : null,
     );
   }
 

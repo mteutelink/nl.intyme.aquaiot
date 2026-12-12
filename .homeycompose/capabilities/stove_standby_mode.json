@@ -1,7 +1,7 @@
 {
   "title": {
-    "en": "When the room is warm",
-    "nl": "Als de kamer warm genoeg is"
+    "en": "At the target temperature",
+    "nl": "Bij gewenste temperatuur"
   },
   "type": "enum",
   "getable": true,
