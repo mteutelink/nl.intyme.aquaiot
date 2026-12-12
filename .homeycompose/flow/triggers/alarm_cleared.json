@@ -1,0 +1,13 @@
+{
+  "title": {
+    "en": "Stove alarm cleared",
+    "nl": "Kachelalarm is verholpen"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=pellet-stove&capabilities=alarm_generic"
+    }
+  ]
+}

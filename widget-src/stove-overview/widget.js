@@ -12,6 +12,11 @@ function onHomeyReady(Homey) {
         autoRestart: 'Aan · Automatisch uitdoven en herstarten',
         target: 'Gewenste temperatuur',
         noControls: 'Geen instellingen beschikbaar.',
+        alarm: 'Storing',
+        pelletsEmpty: 'Pellets op',
+        pelletReserve: 'Pelletreserve bereikt',
+        serviceRemaining: 'Onderhoud binnen {hours} uur',
+        serviceDue: 'Onderhoud nodig',
         online: 'Online',
         turnOn: 'Kachel aanzetten',
         turnOff: 'Kachel uitzetten',
@@ -32,6 +37,11 @@ function onHomeyReady(Homey) {
         autoRestart: 'On · Stop and restart automatically',
         target: 'Target temperature',
         noControls: 'No settings available.',
+        alarm: 'Alarm',
+        pelletsEmpty: 'Out of pellets',
+        pelletReserve: 'Pellet reserve reached',
+        serviceRemaining: 'Service due within {hours} hours',
+        serviceDue: 'Service due',
         online: 'Online',
         turnOn: 'Turn stove on',
         turnOff: 'Turn stove off',
@@ -113,13 +123,20 @@ function onHomeyReady(Homey) {
     toggle.setAttribute('aria-pressed', String(stove?.on === true));
     toggle.setAttribute('aria-label', stove?.on ? phrases.turnOff : phrases.turnOn);
     const status = stove?.status?.trim() ?? '';
-    get('status').textContent = !stove
-      ? phrases.empty
-      : !stove.available
-        ? ''
-        : /^(aan|uit|on|off|branden|burning|working|work)$/i.test(status)
-          ? ''
-          : status;
+    get('status').textContent = stove?.available ? status : stove ? '' : phrases.empty;
+    const notices = [];
+    if (stove?.available) {
+      if (stove.alarm) notices.push(`${phrases.alarm}: ${stove.alarm}`);
+      if (stove.pelletsEmpty) notices.push(phrases.pelletsEmpty);
+      else if (stove.pelletReserve) notices.push(phrases.pelletReserve);
+      if (Number.isFinite(stove.serviceRemaining) && stove.serviceRemaining <= 25) {
+        notices.push(stove.serviceRemaining === 0
+          ? phrases.serviceDue
+          : phrases.serviceRemaining.replace('{hours}', format(stove.serviceRemaining)));
+      }
+    }
+    get('notices').textContent = notices.join(' · ');
+    get('notices').hidden = notices.length === 0;
     const room = stove?.room;
     get('room').textContent = temp(room);
     const arc = get('arc');

@@ -1,0 +1,10 @@
+{
+  "title": {
+    "en": "Reset stove alarm",
+    "nl": "Kachelalarm resetten"
+  },
+  "type": "boolean",
+  "getable": false,
+  "setable": true,
+  "uiComponent": "button"
+}

@@ -24,5 +24,14 @@
   "ble_not_found": "Homey kon deze kachel niet in de buurt herkennen. Controleer het Bluetooth-bereik.",
   "ble_unsupported": "Deze module biedt niet de verwachte Micronova Bluetooth-service.",
   "ble_profile": "Ophalen van de Bluetooth-gegevens is mislukt. Controleer de Nordic Fire-verbinding.",
-  "ble_verify": "De Bluetooth-test is mislukt. Controleer de module en de afstand tot Homey."
+  "ble_verify": "De Bluetooth-test is mislukt. Controleer de module en de afstand tot Homey.",
+  "phase_alarm": "Storing",
+  "phase_cleaning": "Reinigen",
+  "phase_cooling": "Afkoelen",
+  "phase_standby": "Stand-by",
+  "phase_modulating": "Moduleren",
+  "phase_ignition": "Ontsteken",
+  "phase_burning": "Branden",
+  "phase_off": "Uit",
+  "reset_unavailable": "Geen actief alarm dat via Homey kan worden gereset."
 }

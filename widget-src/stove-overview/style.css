@@ -321,3 +321,10 @@ main:has(#message:not(:empty)) #status {
   max-width: 50%;
   color-scheme: dark;
 }
+
+#notices {
+  margin: 0 8px 8px;
+  padding: 6px 8px;
+  color: #ffc795;
+  font-size: 12px;
+}

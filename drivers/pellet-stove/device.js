@@ -1,6 +1,7 @@
 'use strict';
 const StoveConnectionDevice = require('../../lib/StoveConnectionDevice');
 const features = require('../../features');
+const telemetry = require('../../lib/stoveTelemetry');
 const bindings = {
   measure_temperature: ['temp_air_get'],
   'measure_temperature.fumes': [
@@ -38,6 +39,7 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
       'stove_power_picker',
       'onoff',
       'stove_standby_mode',
+      'stove_alarm_reset',
       'stove_fan_channel_1',
       'stove_fan_channel_2',
       'stove_fan_picker_1',
@@ -179,8 +181,13 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
       this.controlsReported = true;
     }
     await this.updateFeatures(stove);
+    await this.updateTelemetry(stove);
     const status = stove.getDescription('status_get', this.registerLanguage());
-    await this.setCapabilityValue('stove_status', status);
+    const phase = telemetry.phase(stove);
+    await this.setCapabilityValue(
+      'stove_status',
+      phase ? this.homey.__(`phase_${phase}`) : status,
+    );
     if (
       status !== null &&
       this.lastStatus != null &&
@@ -418,6 +425,64 @@ module.exports = class StoveDevice extends StoveConnectionDevice {
       }
     }
     this.featureValues = next;
+  }
+
+  async updateTelemetry(stove) {
+    const alarm = features.read(stove, 'alarms_get');
+    const text = alarm === null
+      ? ''
+      : stove.getDescription('alarms_get', this.registerLanguage()) ?? String(alarm);
+    await this.triggerTelemetry('alarm', alarm, previous => {
+      if (alarm === 0 && previous !== 0) return ['alarm_cleared', {}];
+      if (alarm !== 0) return ['alarm_started', {code: alarm, message: text}];
+      return null;
+    });
+    if (await this.ensure('stove_alarm_reset', telemetry.alarmResetOption(stove) !== null)) {
+      this.bindControl('stove_alarm_reset', () => this.command(async current => {
+        await this.sendCommand(() => current.refresh());
+        const code = features.read(current, 'alarms_get');
+        const reset = telemetry.alarmResetOption(current);
+        if (!Number.isFinite(code) || code === 0 || reset === null) {
+          throw Error(this.homey.__('reset_unavailable'));
+        }
+        await this.sendCommand(() => current.setRegister('allarm_reset_set', reset));
+      }));
+    }
+
+    const remaining = telemetry.maintenanceRemaining(stove);
+    if (await this.ensure('stove_service_remaining',
+      stove.supports('ore_service_get') && stove.supports('ore_service_soglia_get'),
+    )) {
+      await this.setCapabilityValue('stove_service_remaining', remaining);
+    }
+
+    const notices = [
+      ['pellet_reserve_reached', telemetry.signal(stove, 'ris_pellet_ris_get'), {}],
+      ['pellets_ran_out', telemetry.signal(stove, 'popup_pellet_empty_get'), {}],
+      ['service_due_soon', remaining === null ? null : remaining <= 25, {hours: remaining}],
+    ];
+    for (const [id, active, tokens] of notices) {
+      await this.triggerTelemetry(id, active, () => active ? [id, tokens] : null);
+    }
+  }
+
+  async triggerTelemetry(key, value, transition) {
+    if (value === null || value === undefined) return;
+    const cacheKey = `telemetry:${key}`;
+    const previous = this.triggerValues.get(cacheKey);
+    this.triggerValues.set(cacheKey, value);
+    if (previous === undefined || previous === value) return;
+    const event = transition(previous);
+    if (event) {
+      const [id, tokens] = event;
+      await this.homey.flow.getDeviceTriggerCard(id).trigger(this, tokens)
+        .catch(error => this.error(error));
+    }
+  }
+
+  isBurning() {
+    return this.getAvailable() && Boolean(this.stove) &&
+      ['burning', 'modulating'].includes(telemetry.phase(this.stove));
   }
 
   async triggerRegisterChanges(stove) {

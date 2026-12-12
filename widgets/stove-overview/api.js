@@ -1,5 +1,7 @@
 'use strict';
 
+const {signal} = require('../../lib/stoveTelemetry');
+
 const devices = homey => homey.drivers.getDriver('pellet-stove').getDevices();
 
 function describe(device) {
@@ -13,6 +15,10 @@ function describe(device) {
     name: device.getName(),
     available: device.getAvailable(),
     status: value('stove_status'),
+    alarm: value('alarm_generic') === true ? value('stove_alarm_detail') : null,
+    pelletReserve: device.stove ? signal(device.stove, 'ris_pellet_ris_get') : null,
+    pelletsEmpty: device.stove ? signal(device.stove, 'popup_pellet_empty_get') : null,
+    serviceRemaining: value('stove_service_remaining'),
     room: value('measure_temperature'),
     on: value('onoff'),
     power: numericControl(device, 'stove_power'),

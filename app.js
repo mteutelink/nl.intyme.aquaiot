@@ -17,6 +17,8 @@ module.exports = class AguaApp extends Homey.App {
         );
     }
     const flows = this.homey.flow;
+    flows.getConditionCard('stove_is_burning')
+      .registerRunListener(({device}) => Boolean(device.isBurning()));
     const write = flows.getActionCard('set_register');
     const equals = flows.getConditionCard('register_equals');
     const changed = flows.getDeviceTriggerCard('register_changed');

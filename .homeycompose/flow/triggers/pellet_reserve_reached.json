@@ -1,0 +1,13 @@
+{
+  "title": {
+    "en": "Pellet reserve reached",
+    "nl": "Pelletreserve is bereikt"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=pellet-stove&capabilities=stove_pellet_reserve"
+    }
+  ]
+}

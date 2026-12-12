@@ -1,0 +1,14 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Hours until service",
+    "nl": "Uren tot onderhoud"
+  },
+  "units": {
+    "en": "h",
+    "nl": "uur"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor"
+}

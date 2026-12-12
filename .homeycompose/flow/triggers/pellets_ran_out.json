@@ -1,0 +1,13 @@
+{
+  "title": {
+    "en": "Stove ran out of pellets",
+    "nl": "De pellets zijn op"
+  },
+  "args": [
+    {
+      "name": "device",
+      "type": "device",
+      "filter": "driver_id=pellet-stove&capabilities=stove_pellets_empty"
+    }
+  ]
+}

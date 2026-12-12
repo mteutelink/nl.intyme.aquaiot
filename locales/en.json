@@ -24,5 +24,14 @@
   "ble_not_found": "Homey could not identify this stove nearby. Check Bluetooth range.",
   "ble_unsupported": "This module does not offer the expected Micronova Bluetooth service.",
   "ble_profile": "Could not retrieve Bluetooth credentials for this stove. Check the Nordic Fire connection.",
-  "ble_verify": "Bluetooth verification failed. Check the module and its distance from Homey."
+  "ble_verify": "Bluetooth verification failed. Check the module and its distance from Homey.",
+  "phase_alarm": "Alarm",
+  "phase_cleaning": "Cleaning",
+  "phase_cooling": "Cooling down",
+  "phase_standby": "Standby",
+  "phase_modulating": "Modulating",
+  "phase_ignition": "Ignition",
+  "phase_burning": "Burning",
+  "phase_off": "Off",
+  "reset_unavailable": "No active alarm with a supported reset."
 }

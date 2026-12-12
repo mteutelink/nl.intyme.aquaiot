@@ -67,6 +67,20 @@
       },
       {
         "title": {
+          "en": "Stove alarm cleared",
+          "nl": "Kachelalarm is verholpen"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=alarm_generic"
+          }
+        ],
+        "id": "alarm_cleared"
+      },
+      {
+        "title": {
           "en": "Alarm code changed",
           "nl": "Alarmcode is veranderd"
         },
@@ -98,6 +112,40 @@
           }
         ],
         "id": "alarm_code_changed"
+      },
+      {
+        "title": {
+          "en": "Stove alarm started",
+          "nl": "Kachelalarm is gestart"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=alarm_generic"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "code",
+            "type": "number",
+            "title": {
+              "en": "Alarm code",
+              "nl": "Alarmcode"
+            },
+            "example": 4
+          },
+          {
+            "name": "message",
+            "type": "string",
+            "title": {
+              "en": "Alarm message",
+              "nl": "Alarmtekst"
+            },
+            "example": "Storing"
+          }
+        ],
+        "id": "alarm_started"
       },
       {
         "title": {
@@ -200,6 +248,34 @@
           }
         ],
         "id": "partial_hours_changed"
+      },
+      {
+        "title": {
+          "en": "Pellet reserve reached",
+          "nl": "Pelletreserve is bereikt"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=stove_pellet_reserve"
+          }
+        ],
+        "id": "pellet_reserve_reached"
+      },
+      {
+        "title": {
+          "en": "Stove ran out of pellets",
+          "nl": "De pellets zijn op"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=stove_pellets_empty"
+          }
+        ],
+        "id": "pellets_ran_out"
       },
       {
         "title": {
@@ -314,6 +390,31 @@
           }
         ],
         "id": "room_temperature_changed"
+      },
+      {
+        "title": {
+          "en": "Service is due within 25 operating hours",
+          "nl": "Onderhoud is nodig binnen 25 draaiuren"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=stove_service_remaining"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "hours",
+            "type": "number",
+            "title": {
+              "en": "Hours remaining",
+              "nl": "Resterende uren"
+            },
+            "example": 25
+          }
+        ],
+        "id": "service_due_soon"
       },
       {
         "title": {
@@ -443,6 +544,20 @@
           "nl": "[[register]] is !{{gelijk|ongelijk}} aan [[value]]"
         },
         "id": "register_equals"
+      },
+      {
+        "title": {
+          "en": "The stove !{{is|is not}} burning",
+          "nl": "De kachel !{{brandt|brandt niet}}"
+        },
+        "args": [
+          {
+            "name": "device",
+            "type": "device",
+            "filter": "driver_id=pellet-stove&capabilities=stove_status"
+          }
+        ],
+        "id": "stove_is_burning"
       }
     ],
     "actions": [
@@ -665,6 +780,16 @@
       "setable": false,
       "uiComponent": "sensor",
       "icon": "/drivers/pellet-stove/assets/icon.svg"
+    },
+    "stove_alarm_reset": {
+      "title": {
+        "en": "Reset stove alarm",
+        "nl": "Kachelalarm resetten"
+      },
+      "type": "boolean",
+      "getable": false,
+      "setable": true,
+      "uiComponent": "button"
     },
     "stove_boiler_temperature": {
       "type": "number",
@@ -1116,6 +1241,20 @@
       "setable": false,
       "uiComponent": "sensor",
       "insights": true
+    },
+    "stove_service_remaining": {
+      "type": "number",
+      "title": {
+        "en": "Hours until service",
+        "nl": "Uren tot onderhoud"
+      },
+      "units": {
+        "en": "h",
+        "nl": "uur"
+      },
+      "getable": true,
+      "setable": false,
+      "uiComponent": "sensor"
     },
     "stove_standby": {
       "title": {
