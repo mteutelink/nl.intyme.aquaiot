@@ -221,7 +221,6 @@ main:has(#message:not(:empty)) #status {
   position: absolute;
   inset: 0 0 auto;
   aspect-ratio: 2;
-  overflow: hidden;
   pointer-events: none;
 }
 .gauge-arc::before {
@@ -236,6 +235,7 @@ main:has(#message:not(:empty)) #status {
     transparent 180deg
   );
   border-radius: 50%;
+  clip-path: inset(0 0 50%);
   mask: radial-gradient(
     farthest-side,
     transparent calc(100% - 6px),
@@ -252,8 +252,12 @@ main:has(#message:not(:empty)) #status {
   background: #fff;
   transform: translate(-50%, -50%);
 }
-.gauge-arc:not(.has-reading) .gauge-marker {
-  display: none;
+.gauge-marker-target {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #ffc795;
+  background: transparent;
+  box-shadow: 0 0 0 1px #303d50, inset 0 0 0 1px #303d50;
 }
 .gauge-reading {
   position: relative;

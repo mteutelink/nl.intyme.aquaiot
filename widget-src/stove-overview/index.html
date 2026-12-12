@@ -29,7 +29,8 @@
           <button type="button" id="down" disabled>−</button>
           <div class="gauge">
             <div class="gauge-arc" id="arc" aria-hidden="true">
-              <span class="gauge-marker"></span>
+              <span class="gauge-marker" id="roomMarker" hidden></span>
+              <span class="gauge-marker gauge-marker-target" id="targetMarker" hidden></span>
             </div>
             <div class="gauge-reading">
               <div id="room">—</div>
@@ -57,7 +58,7 @@
             <select id="fan"></select>
           </label>
           <label id="standbyField" hidden>
-            <span id="standbyLabel">Bij gewenste temperatuur</span>
+            <span id="standbyLabel">Stand-by</span>
             <select id="standby"></select>
           </label>
           <p id="controlsEmpty" hidden></p>

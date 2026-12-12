@@ -1,7 +1,7 @@
 {
   "title": {
-    "en": "At the target temperature",
-    "nl": "Bij gewenste temperatuur"
+    "en": "Standby",
+    "nl": "Stand-by"
   },
   "type": "enum",
   "getable": true,
@@ -11,15 +11,15 @@
     {
       "id": "modulate",
       "title": {
-        "en": "Keep burning at low power",
-        "nl": "Op laag vermogen doorbranden"
+        "en": "Off · Keep burning at low power",
+        "nl": "Uit · Op laag vermogen doorbranden"
       }
     },
     {
       "id": "auto_restart",
       "title": {
-        "en": "Stop and restart automatically",
-        "nl": "Automatisch uitdoven en herstarten"
+        "en": "On · Stop and restart automatically",
+        "nl": "Aan · Automatisch uitdoven en herstarten"
       }
     }
   ],

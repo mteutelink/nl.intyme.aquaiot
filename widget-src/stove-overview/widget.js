@@ -7,9 +7,9 @@ function onHomeyReady(Homey) {
         fan: 'Ventilator',
         off: 'Uit',
         auto: 'Automatisch',
-        standby: 'Bij gewenste temperatuur',
-        modulate: 'Op laag vermogen doorbranden',
-        autoRestart: 'Automatisch uitdoven en herstarten',
+        standby: 'Stand-by',
+        modulate: 'Uit · Op laag vermogen doorbranden',
+        autoRestart: 'Aan · Automatisch uitdoven en herstarten',
         target: 'Gewenste temperatuur',
         noControls: 'Geen instellingen beschikbaar.',
         online: 'Online',
@@ -27,9 +27,9 @@ function onHomeyReady(Homey) {
         fan: 'Fan speed',
         off: 'Off',
         auto: 'Automatic',
-        standby: 'At the target temperature',
-        modulate: 'Keep burning at low power',
-        autoRestart: 'Stop and restart automatically',
+        standby: 'Standby',
+        modulate: 'Off · Keep burning at low power',
+        autoRestart: 'On · Stop and restart automatically',
         target: 'Target temperature',
         noControls: 'No settings available.',
         online: 'Online',
@@ -123,13 +123,9 @@ function onHomeyReady(Homey) {
     const room = stove?.room;
     get('room').textContent = temp(room);
     const arc = get('arc');
-    const hasReading = Number.isFinite(room);
-    arc.classList.toggle('has-reading', hasReading);
-    const fraction = hasReading ? Math.max(0, Math.min(1, room / 40)) : 0;
-    const angle = fraction * Math.PI;
+    const fraction = renderMarker(get('roomMarker'), room);
     arc.style.setProperty('--sweep', fraction * 180 + 'deg');
-    arc.style.setProperty('--marker-x', 50 - 48 * Math.cos(angle) + '%');
-    arc.style.setProperty('--marker-y', 100 - 96 * Math.sin(angle) + '%');
+    renderMarker(get('targetMarker'), stove?.target?.current);
     const power = stove?.power;
     get('stove').classList.toggle(
       'is-on',
@@ -154,6 +150,17 @@ function onHomeyReady(Homey) {
     standbySelect.disabled = busy || !standby?.enabled;
     get('controlsEmpty').hidden = Boolean(stove?.target || fan || standby);
     updateHeight();
+  }
+
+  function renderMarker(marker, value) {
+    marker.hidden = !Number.isFinite(value);
+    if (marker.hidden) return 0;
+
+    const fraction = Math.max(0, Math.min(1, value / 40));
+    const angle = fraction * Math.PI;
+    marker.style.setProperty('--marker-x', 50 - 48 * Math.cos(angle) + '%');
+    marker.style.setProperty('--marker-y', 100 - 96 * Math.sin(angle) + '%');
+    return fraction;
   }
 
   function renderSelect(id, field, control, label) {
