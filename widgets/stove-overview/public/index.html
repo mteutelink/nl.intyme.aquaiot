@@ -146,9 +146,9 @@ main {
 
 .dial {
   display: grid;
-  grid-template-columns: 38px minmax(0, 176px) 38px;
+  grid-template-columns: 38px minmax(0, 200px) 38px;
   justify-self: center;
-  width: min(100%, 252px);
+  width: min(100%, 276px);
   align-items: center;
   justify-items: center;
   gap: 0;
@@ -219,10 +219,10 @@ main:has(#message:not(:empty)) #status {
   align-content: end;
   justify-items: center;
   gap: 1px;
-  width: min(100%, 176px);
+  width: 100%;
   aspect-ratio: 2;
   margin: 0;
-  padding-bottom: 5px;
+  padding-bottom: clamp(2px, 1.6vw, 8px);
 }
 .gauge-arc {
   position: absolute;
@@ -270,7 +270,7 @@ main:has(#message:not(:empty)) #status {
 }
 
 #room {
-  font-size: clamp(16px, 6vw, 29px);
+  font-size: clamp(17px, 7.5vw, 36px);
   font-weight: 700;
 }
 .gauge .power-reading {
@@ -278,7 +278,8 @@ main:has(#message:not(:empty)) #status {
   justify-content: center;
   align-items: baseline;
   gap: 4px;
-  font-size: 13px;
+  margin-top: 2px;
+  font-size: clamp(11px, 3.8vw, 16px);
 }
 #level {
   color: #ffb671;
