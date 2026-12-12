@@ -118,10 +118,11 @@ function onHomeyReady(Homey) {
     get('availabilityLabel').textContent = stove?.available
       ? phrases.online
       : phrases.offline;
-    const toggle = get('toggle');
-    toggle.disabled = busy || !stove?.available || typeof stove?.on !== 'boolean';
-    toggle.setAttribute('aria-pressed', String(stove?.on === true));
-    toggle.setAttribute('aria-label', stove?.on ? phrases.turnOff : phrases.turnOn);
+    for (const button of [get('toggle'), get('stove')]) {
+      button.disabled = busy || !stove?.available || typeof stove?.on !== 'boolean';
+      button.setAttribute('aria-pressed', String(stove?.on === true));
+      button.setAttribute('aria-label', stove?.on ? phrases.turnOff : phrases.turnOn);
+    }
     const status = stove?.status?.trim() ?? '';
     get('status').textContent = stove?.available ? status : stove ? '' : phrases.empty;
     const notices = [];
@@ -200,8 +201,10 @@ function onHomeyReady(Homey) {
     select.value = String(Number(current?.toFixed(8)));
   }
 
+  const widgetHeight = () => Math.ceil(get('widget').getBoundingClientRect().height) + 1;
+
   function updateHeight() {
-    const height = Math.ceil(get('widget').getBoundingClientRect().height);
+    const height = widgetHeight();
     if (!height || !Homey.setHeight || height === lastHeight) return;
     lastHeight = height;
     Promise.resolve().then(() => Homey.setHeight(height)).catch(() => {
@@ -246,14 +249,16 @@ function onHomeyReady(Homey) {
     }
   }
 
-  get('toggle').onclick = () => {
+  function toggleStove() {
     const stove = selectedStove();
     if (busy || !stove?.available || typeof stove?.on !== 'boolean') return;
     return sendAdjustment({id: stove.id, on: !stove.on}, result => {
       stove.on = result.on;
     });
-  };
+  }
 
+  get('toggle').onclick = toggleStove;
+  get('stove').onclick = toggleStove;
   get('up').onclick = () => adjust(1);
   get('down').onclick = () => adjust(-1);
 
@@ -293,8 +298,8 @@ function onHomeyReady(Homey) {
   };
   get('target').onchange = event => selectSetting('target', event.target.value);
   get('controls').addEventListener('toggle', updateHeight);
-  const height = Math.ceil(get('widget').getBoundingClientRect().height);
-  Homey.ready({height});
+  lastHeight = widgetHeight();
+  Homey.ready({height: lastHeight});
   if (typeof ResizeObserver === 'function') {
     new ResizeObserver(updateHeight).observe(get('widget'));
   }

@@ -8,6 +8,11 @@
 * {
   box-sizing: border-box;
 }
+html,
+body {
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   background: #1e202a;
@@ -145,6 +150,9 @@ main {
 }
 
 .dial {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
   display: grid;
   grid-template-columns: 38px minmax(0, 200px) 38px;
   justify-self: center;
@@ -155,6 +163,7 @@ main {
 }
 
 .dial button {
+  pointer-events: auto;
   width: 38px;
   height: 44px;
   padding: 0;
@@ -169,11 +178,26 @@ button:disabled {
 }
 .stove-glow {
   position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
   justify-self: end;
   width: clamp(146px, 56vw, 200px);
   margin-right: clamp(-68px, -18vw, -50px);
   transform: rotate(-5deg);
   filter: drop-shadow(0 0 7px #ffffff38);
+}
+.stove-glow:disabled {
+  opacity: 1;
+}
+.stove-glow:enabled .stove {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.stove-glow:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #fff);
 }
 .stove-glow.is-on {
   filter: drop-shadow(0 0 8px #ffaa59) drop-shadow(0 0 14px #f07b3980);
@@ -371,9 +395,9 @@ main:has(#message:not(:empty)) #status {
           </div>
           <button type="button" id="up" disabled>+</button>
         </div>
-        <div class="stove-glow" id="stove">
+        <button class="stove-glow" id="stove" type="button" disabled>
           <img class="stove" src="./stove.png" alt="" />
-        </div>
+        </button>
         <div id="status"></div>
         <p id="message" role="status"></p>
         <a id="weatherSource" href="https://open-meteo.com/" target="_blank" rel="noopener" hidden>Open-Meteo</a>
@@ -519,10 +543,11 @@ function onHomeyReady(Homey) {
     get('availabilityLabel').textContent = stove?.available
       ? phrases.online
       : phrases.offline;
-    const toggle = get('toggle');
-    toggle.disabled = busy || !stove?.available || typeof stove?.on !== 'boolean';
-    toggle.setAttribute('aria-pressed', String(stove?.on === true));
-    toggle.setAttribute('aria-label', stove?.on ? phrases.turnOff : phrases.turnOn);
+    for (const button of [get('toggle'), get('stove')]) {
+      button.disabled = busy || !stove?.available || typeof stove?.on !== 'boolean';
+      button.setAttribute('aria-pressed', String(stove?.on === true));
+      button.setAttribute('aria-label', stove?.on ? phrases.turnOff : phrases.turnOn);
+    }
     const status = stove?.status?.trim() ?? '';
     get('status').textContent = stove?.available ? status : stove ? '' : phrases.empty;
     const notices = [];
@@ -601,8 +626,10 @@ function onHomeyReady(Homey) {
     select.value = String(Number(current?.toFixed(8)));
   }
 
+  const widgetHeight = () => Math.ceil(get('widget').getBoundingClientRect().height) + 1;
+
   function updateHeight() {
-    const height = Math.ceil(get('widget').getBoundingClientRect().height);
+    const height = widgetHeight();
     if (!height || !Homey.setHeight || height === lastHeight) return;
     lastHeight = height;
     Promise.resolve().then(() => Homey.setHeight(height)).catch(() => {
@@ -647,14 +674,16 @@ function onHomeyReady(Homey) {
     }
   }
 
-  get('toggle').onclick = () => {
+  function toggleStove() {
     const stove = selectedStove();
     if (busy || !stove?.available || typeof stove?.on !== 'boolean') return;
     return sendAdjustment({id: stove.id, on: !stove.on}, result => {
       stove.on = result.on;
     });
-  };
+  }
 
+  get('toggle').onclick = toggleStove;
+  get('stove').onclick = toggleStove;
   get('up').onclick = () => adjust(1);
   get('down').onclick = () => adjust(-1);
 
@@ -694,8 +723,8 @@ function onHomeyReady(Homey) {
   };
   get('target').onchange = event => selectSetting('target', event.target.value);
   get('controls').addEventListener('toggle', updateHeight);
-  const height = Math.ceil(get('widget').getBoundingClientRect().height);
-  Homey.ready({height});
+  lastHeight = widgetHeight();
+  Homey.ready({height: lastHeight});
   if (typeof ResizeObserver === 'function') {
     new ResizeObserver(updateHeight).observe(get('widget'));
   }
