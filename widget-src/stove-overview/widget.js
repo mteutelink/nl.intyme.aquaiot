@@ -104,9 +104,9 @@ function onHomeyReady(Homey) {
     sky.replaceChildren();
     paintWeather(sky, {
       code: weather?.code ?? 0,
-      precipitation: weather?.precipitation,
-      isDay: weather?.day ?? (hour >= 7 && hour < 19),
+      isDay: weather?.isDay ?? (hour >= 7 && hour < 19),
     });
+    get('radarSource').hidden = !weather?.radar;
     get('weatherSource').hidden = !weather;
     get('outside').textContent = weather ? temp(weather.temperature) : '';
   }
@@ -343,8 +343,7 @@ function paintWeather(svg, w) {
     cloud = c >= 1 && c <= 3,
     fog = c === 45 || c === 48,
     snow = (c >= 71 && c <= 77) || c === 85 || c === 86,
-    rainCode = (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95,
-    rain = rainCode && Number.isFinite(w.precipitation) && w.precipitation > 0;
+    rain = (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95;
   const defs = draw(svg, 'defs', {}),
     id = 'sky-' + ++weatherSceneId;
   const grad = draw(defs, 'linearGradient', {
@@ -384,7 +383,7 @@ function paintWeather(svg, w) {
         });
     } else draw(svg, 'circle', {cx: 264, cy: 25, r: 14, fill: '#ffe2a1'});
   }
-  if (cloud || fog || snow || rainCode) {
+  if (cloud || fog || snow || rain) {
     const g = draw(svg, 'g', {
       class: 'weather-cloud',
       fill: '#b9c9dc',

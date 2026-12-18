@@ -72,58 +72,11 @@ function validateSetting(control, value) {
     throw Error('Invalid setting step');
 }
 
-let weatherCache = {expires: 0, request: null};
-
-async function readWeather(homey) {
-  const geo = homey.geolocation;
-  const latitude = geo.getLatitude();
-  const longitude = geo.getLongitude();
-  if (
-    !Number.isFinite(latitude) ||
-    !Number.isFinite(longitude) ||
-    Math.abs(latitude) > 90 ||
-    Math.abs(longitude) > 180
-  )
-    return null;
-  const url = new URL('https://api.open-meteo.com/v1/forecast');
-  url.search = new URLSearchParams({
-    latitude: latitude.toFixed(2),
-    longitude: longitude.toFixed(2),
-    current: 'temperature_2m,weather_code,is_day,precipitation',
-  });
-  const result = await fetch(url, {signal: AbortSignal.timeout(6000)});
-  if (!result.ok) throw Error('Weather request failed');
-  const {current} = await result.json();
-  if (
-    !current ||
-    !Number.isFinite(current.temperature_2m) ||
-    !Number.isInteger(current.weather_code) ||
-    ![0, 1].includes(current.is_day)
-  )
-    return null;
-  return {
-    temperature: current.temperature_2m,
-    code: current.weather_code,
-    precipitation: current.precipitation,
-    day: current.is_day === 1,
-  };
-}
+const {conditions} = require('../../lib/widget-conditions');
 
 module.exports = {
   async getWeather({homey}) {
-    const now = Date.now();
-    if (now >= weatherCache.expires) {
-      // Refresh at the next model interval, regardless of when the widget opened.
-      const interval = 15 * 60_000;
-      weatherCache.expires = now - (now % interval) + interval;
-      weatherCache.request = readWeather(homey)
-        .catch(() => null)
-        .then(weather => {
-          if (!weather) weatherCache.expires = Date.now() + 60_000;
-          return weather;
-        });
-    }
-    return weatherCache.request;
+    return conditions(homey).catch(() => null);
   },
   async getStoves({homey}) {
     return {
