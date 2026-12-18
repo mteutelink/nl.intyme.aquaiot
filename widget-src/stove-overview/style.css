@@ -160,40 +160,51 @@ main {
 button:disabled {
   opacity: 0.35;
 }
-
-#stove {
+.stove-glow {
   position: absolute;
-  top: 4.65%;
-  left: 3.5%;
-  width: 21.9%;
-  height: 44%;
+  top: 3.6%;
+  left: 4.1%;
+  width: 20.25%;
+  height: 45%;
+  touch-action: manipulation;
   padding: 0;
   border: 0;
   background: transparent;
-  color: #9daab9;
-  opacity: 1;
-  touch-action: manipulation;
+  transform: rotate(5deg) scaleX(-1);
+  filter: drop-shadow(0 0 7px #ffffff38);
 }
-
-#stove svg {
-  display: block;
-  width: auto;
+.stove-glow:disabled {
+  opacity: 1;
+}
+.stove-glow:enabled {
+  cursor: pointer;
+}
+.stove-glow:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #fff);
+}
+.stove-glow.is-on {
+  filter: drop-shadow(0 0 8px #ffaa59) drop-shadow(0 0 14px #f07b3980);
+}
+/* The visible stove occupies the middle 30% of the PNG. */
+.stove,
+.stove-glow:not(.is-on)::after {
+  position: absolute;
+  top: 0;
+  left: -109%;
+  width: 318%;
   height: 100%;
   pointer-events: none;
 }
-
-#stove:enabled {
-  cursor: pointer;
+.stove {
+  clip-path: url(#stove-outline);
 }
-
-#stove.is-on {
-  color: #e1e6eb;
+.stove-glow:not(.is-on)::after {
+  content: '';
+  clip-path: polygon(39% 25%, 50% 25%, 50% 59%, 39% 56%);
+  background: linear-gradient(132deg, #30302d, #141413 55%, #242421);
+  pointer-events: none;
 }
-
-#stove:not(.is-on) .flame {
-  display: none;
-}
-
 #status,
 #message {
   position: absolute;

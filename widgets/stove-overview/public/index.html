@@ -167,40 +167,51 @@ main {
 button:disabled {
   opacity: 0.35;
 }
-
-#stove {
+.stove-glow {
   position: absolute;
-  top: 4.65%;
-  left: 3.5%;
-  width: 21.9%;
-  height: 44%;
+  top: 3.6%;
+  left: 4.1%;
+  width: 20.25%;
+  height: 45%;
+  touch-action: manipulation;
   padding: 0;
   border: 0;
   background: transparent;
-  color: #9daab9;
-  opacity: 1;
-  touch-action: manipulation;
+  transform: rotate(5deg) scaleX(-1);
+  filter: drop-shadow(0 0 7px #ffffff38);
 }
-
-#stove svg {
-  display: block;
-  width: auto;
+.stove-glow:disabled {
+  opacity: 1;
+}
+.stove-glow:enabled {
+  cursor: pointer;
+}
+.stove-glow:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 7px #fff);
+}
+.stove-glow.is-on {
+  filter: drop-shadow(0 0 8px #ffaa59) drop-shadow(0 0 14px #f07b3980);
+}
+/* The visible stove occupies the middle 30% of the PNG. */
+.stove,
+.stove-glow:not(.is-on)::after {
+  position: absolute;
+  top: 0;
+  left: -109%;
+  width: 318%;
   height: 100%;
   pointer-events: none;
 }
-
-#stove:enabled {
-  cursor: pointer;
+.stove {
+  clip-path: url(#stove-outline);
 }
-
-#stove.is-on {
-  color: #e1e6eb;
+.stove-glow:not(.is-on)::after {
+  content: '';
+  clip-path: polygon(39% 25%, 50% 25%, 50% 59%, 39% 56%);
+  background: linear-gradient(132deg, #30302d, #141413 55%, #242421);
+  pointer-events: none;
 }
-
-#stove:not(.is-on) .flame {
-  display: none;
-}
-
 #status,
 #message {
   position: absolute;
@@ -273,6 +284,13 @@ main:has(#message:not(:empty)) #status {
 </style>
   </head>
   <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <clipPath id="stove-outline" clipPathUnits="objectBoundingBox">
+        <path
+          d="M.349 .096 Q.347 .077 .372 .069 Q.427 .044 .523 .056 L.634 .063 Q.652 .065 .651 .090 L.650 .874 Q.651 .909 .622 .928 Q.576 .959 .517 .943 Q.419 .936 .359 .905 Q.350 .901 .350 .886 Z"
+        />
+      </clipPath>
+    </svg>
     <div id="widget">
       <header class="heading">
         <strong id="name">Pelletkachel</strong>
@@ -300,19 +318,8 @@ main:has(#message:not(:empty)) #status {
           <button type="button" id="down" disabled>−</button>
           <button type="button" id="up" disabled>+</button>
         </div>
-        <button id="stove" type="button" disabled>
-          <svg viewBox="0 0 60 76" aria-hidden="true">
-            <g transform="rotate(5 30 38)">
-              <rect x="5" y="3" width="50" height="70" rx="8" fill="currentColor" />
-              <circle cx="14" cy="11" r="2.5" fill="#737e8b" />
-              <rect x="11" y="18" width="38" height="40" rx="5" fill="#394553" />
-              <g class="flame">
-                <path fill="#ff9846" d="M30 54C17 54 14 43 23 34Q22 40 26 41C30 35 26 31 32 23Q32 29 39 36C46 45 41 54 30 54Z" />
-                <path fill="#ffe2a1" d="M30 54C23 54 23 48 28 44L32 38C32 44 38 46 35 51Q33 54 30 54Z" />
-              </g>
-              <path d="M15 65H45" stroke="#606b78" stroke-width="4" stroke-linecap="round" />
-            </g>
-          </svg>
+        <button class="stove-glow" id="stove" type="button" disabled>
+          <img class="stove" src="./stove.png" alt="" />
         </button>
         <div id="status"></div>
         <p id="message" role="status"></p>
