@@ -89,7 +89,7 @@ async function readWeather(homey) {
   url.search = new URLSearchParams({
     latitude: latitude.toFixed(2),
     longitude: longitude.toFixed(2),
-    current: 'temperature_2m,weather_code,is_day',
+    current: 'temperature_2m,weather_code,is_day,precipitation',
   });
   const result = await fetch(url, {signal: AbortSignal.timeout(6000)});
   if (!result.ok) throw Error('Weather request failed');
@@ -104,14 +104,18 @@ async function readWeather(homey) {
   return {
     temperature: current.temperature_2m,
     code: current.weather_code,
+    precipitation: current.precipitation,
     day: current.is_day === 1,
   };
 }
 
 module.exports = {
   async getWeather({homey}) {
-    if (Date.now() >= weatherCache.expires) {
-      weatherCache.expires = Date.now() + 15 * 60_000;
+    const now = Date.now();
+    if (now >= weatherCache.expires) {
+      // Refresh at the next model interval, regardless of when the widget opened.
+      const interval = 15 * 60_000;
+      weatherCache.expires = now - (now % interval) + interval;
       weatherCache.request = readWeather(homey)
         .catch(() => null)
         .then(weather => {
