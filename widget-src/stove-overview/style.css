@@ -150,6 +150,7 @@ main {
 }
 
 #down {
+  z-index: 1;
   left: 1%;
 }
 
@@ -162,10 +163,10 @@ button:disabled {
 }
 .stove-glow {
   position: absolute;
-  top: 3.6%;
-  left: 4.1%;
-  width: 20.25%;
-  height: 45%;
+  top: 1%;
+  left: 2.5%;
+  width: 22.275%;
+  height: 49.5%;
   touch-action: manipulation;
   padding: 0;
   border: 0;
@@ -193,6 +194,7 @@ button:disabled {
   top: 0;
   left: -109%;
   width: 318%;
+  max-width: none;
   height: 100%;
   pointer-events: none;
 }
