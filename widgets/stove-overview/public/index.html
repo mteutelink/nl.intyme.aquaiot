@@ -24,15 +24,10 @@ body {
 main {
   position: relative;
   isolation: isolate;
-  min-height: 174px;
-  margin: 0 8px 8px;
-  border-radius: 16px;
-  padding: 42px 10px 24px;
+  aspect-ratio: 340 / 172;
+  margin: 0 16px 8px;
+  border-radius: 10px;
   background: #111a2b;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(48px, 19vw, 94px);
-  align-items: center;
-  gap: 4px;
   overflow: hidden;
 }
 .sky {
@@ -129,14 +124,6 @@ main {
   color: #ffba7d;
 }
 
-.weather {
-  position: absolute;
-  top: 9px;
-  right: 12px;
-  color: #f3f6ff;
-  font-size: clamp(16px, 5vw, 24px);
-}
-
 #weatherSource {
   position: absolute;
   bottom: 4px;
@@ -149,51 +136,54 @@ main {
   display: none !important;
 }
 
-.dial {
-  position: relative;
-  z-index: 1;
+.gauge {
+  display: block;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  display: grid;
-  grid-template-columns: 38px minmax(0, 200px) 38px;
-  justify-self: center;
-  width: min(100%, 276px);
-  align-items: center;
-  justify-items: center;
-  gap: 0;
 }
 
 .dial button {
-  pointer-events: auto;
-  width: 38px;
-  height: 44px;
+  position: absolute;
+  top: 44%;
+  width: 18%;
+  height: 40%;
+  min-height: 42px;
   padding: 0;
   border: 0;
   background: transparent;
   color: #fff;
-  font: 800 clamp(32px, 11vw, 44px)/1 system-ui, sans-serif;
+  font: 800 clamp(28px, 12vw, 42px)/1 sans-serif;
+}
+
+#down {
+  left: 1%;
+}
+
+#up {
+  right: 1%;
 }
 
 button:disabled {
   opacity: 0.35;
 }
 .stove-glow {
-  position: relative;
+  position: absolute;
+  top: 2%;
+  left: 3.5%;
+  width: 18%;
+  height: 40%;
   padding: 0;
   border: 0;
   background: transparent;
-  pointer-events: none;
-  justify-self: end;
-  width: clamp(146px, 56vw, 200px);
-  margin-right: clamp(-68px, -18vw, -50px);
-  transform: rotate(-5deg);
+  transform: rotate(5deg) scaleX(-1);
   filter: drop-shadow(0 0 7px #ffffff38);
 }
 .stove-glow:disabled {
   opacity: 1;
 }
-.stove-glow:enabled .stove {
+.stove-glow:enabled {
   cursor: pointer;
-  pointer-events: auto;
 }
 .stove-glow:focus-visible {
   outline: none;
@@ -202,15 +192,21 @@ button:disabled {
 .stove-glow.is-on {
   filter: drop-shadow(0 0 8px #ffaa59) drop-shadow(0 0 14px #f07b3980);
 }
+/* The visible stove occupies the middle 30% of the PNG. */
+.stove,
+.stove-glow:not(.is-on)::after {
+  position: absolute;
+  top: 0;
+  left: -109%;
+  width: 318%;
+  height: 100%;
+  pointer-events: none;
+}
 .stove {
-  display: block;
-  width: 100%;
   clip-path: url(#stove-outline);
 }
 .stove-glow:not(.is-on)::after {
   content: '';
-  position: absolute;
-  inset: 0;
   clip-path: polygon(39% 25%, 50% 25%, 50% 59%, 39% 56%);
   background: linear-gradient(132deg, #30302d, #141413 55%, #242421);
   pointer-events: none;
@@ -237,81 +233,6 @@ main:has(#message:not(:empty)) #status {
   visibility: hidden;
 }
 
-.gauge {
-  position: relative;
-  display: grid;
-  align-content: end;
-  justify-items: center;
-  gap: 1px;
-  width: 100%;
-  aspect-ratio: 2;
-  margin: 0;
-  padding-bottom: clamp(2px, 1.6vw, 8px);
-}
-.gauge-arc {
-  position: absolute;
-  inset: 0 0 auto;
-  aspect-ratio: 2;
-  pointer-events: none;
-}
-.gauge-arc::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  aspect-ratio: 1;
-  background: conic-gradient(
-    from 270deg,
-    #dce8f8 0 var(--sweep, 0deg),
-    #dce8f84d var(--sweep, 0deg) 180deg,
-    transparent 180deg
-  );
-  border-radius: 50%;
-  clip-path: inset(0 0 50%);
-  mask: radial-gradient(
-    farthest-side,
-    transparent calc(100% - 6px),
-    #000 calc(100% - 5.5px)
-  );
-}
-.gauge-marker {
-  position: absolute;
-  left: var(--marker-x, 0%);
-  top: var(--marker-y, 100%);
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #fff;
-  transform: translate(-50%, -50%);
-}
-.gauge-marker-target {
-  width: 18px;
-  height: 18px;
-  border: 2px solid #ffc795;
-  background: transparent;
-  box-shadow: 0 0 0 1px #303d50, inset 0 0 0 1px #303d50;
-}
-.gauge-reading {
-  position: relative;
-  text-align: center;
-  white-space: nowrap;
-  line-height: 1.15;
-}
-
-#room {
-  font-size: clamp(17px, 7.5vw, 36px);
-  font-weight: 700;
-}
-.gauge .power-reading {
-  display: flex;
-  justify-content: center;
-  align-items: baseline;
-  gap: 4px;
-  margin-top: 2px;
-  font-size: clamp(11px, 3.8vw, 16px);
-}
-#level {
-  color: #ffb671;
-}
 #device {
   width: calc(100% - 16px);
   margin: 0 8px 4px;
@@ -380,19 +301,20 @@ main:has(#message:not(:empty)) #status {
       <select id="device" hidden></select>
       <main id="card" data-weather="clear">
         <svg class="sky" id="sky" viewBox="0 0 340 172" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <div class="weather" id="weather" hidden><strong id="outside"></strong></div>
+        <svg class="gauge" viewBox="0 0 340 172" fill="white" text-anchor="middle">
+          <text id="outside" x="326" y="33" font-size="21" font-weight="600" text-anchor="end"></text>
+          <g fill="none" stroke-width="8" stroke-linecap="round" aria-hidden="true">
+            <path d="M82 140 A88 88 0 0 1 258 140" stroke="white" stroke-opacity=".25" />
+            <path id="arc" visibility="hidden" d="M82 140 A88 88 0 0 1 258 140" stroke="#dce8f8" />
+            <circle id="roomMarker" visibility="hidden" r="5" fill="white" />
+            <circle id="targetMarker" visibility="hidden" r="7" stroke="#ffc795" stroke-width="3" />
+          </g>
+          <text id="room" x="170" y="106" font-size="35">—</text>
+          <text id="level" x="170" y="137" font-size="22" fill="#ffb671">—</text>
+          <text id="powerLabel" x="170" y="151" font-size="10" fill="#e1e6eb"></text>
+        </svg>
         <div class="dial">
           <button type="button" id="down" disabled>−</button>
-          <div class="gauge">
-            <div class="gauge-arc" id="arc" aria-hidden="true">
-              <span class="gauge-marker" id="roomMarker" hidden></span>
-              <span class="gauge-marker gauge-marker-target" id="targetMarker" hidden></span>
-            </div>
-            <div class="gauge-reading">
-              <div id="room">—</div>
-              <div class="power-reading"><span id="powerLabel"></span> <strong id="level">—</strong></div>
-            </div>
-          </div>
           <button type="button" id="up" disabled>+</button>
         </div>
         <button class="stove-glow" id="stove" type="button" disabled>
@@ -521,9 +443,8 @@ function onHomeyReady(Homey) {
       code: weather?.code ?? 0,
       isDay: weather?.day ?? (hour >= 7 && hour < 19),
     });
-    get('weather').hidden = !weather;
     get('weatherSource').hidden = !weather;
-    get('outside').textContent = temp(weather?.temperature);
+    get('outside').textContent = weather ? temp(weather.temperature) : '';
   }
 
   async function refreshWeather() {
@@ -567,7 +488,9 @@ function onHomeyReady(Homey) {
     get('room').textContent = temp(room);
     const arc = get('arc');
     const fraction = renderMarker(get('roomMarker'), room);
-    arc.style.setProperty('--sweep', fraction * 180 + 'deg');
+    arc.setAttribute('visibility', Number.isFinite(room) ? 'visible' : 'hidden');
+    const arcLength = 88 * Math.PI;
+    arc.setAttribute('stroke-dasharray', fraction * arcLength + ' ' + arcLength);
     renderMarker(get('targetMarker'), stove?.target?.current);
     const power = stove?.power;
     get('stove').classList.toggle(
@@ -596,13 +519,14 @@ function onHomeyReady(Homey) {
   }
 
   function renderMarker(marker, value) {
-    marker.hidden = !Number.isFinite(value);
-    if (marker.hidden) return 0;
+    const valid = Number.isFinite(value);
+    marker.setAttribute('visibility', valid ? 'visible' : 'hidden');
+    if (!valid) return 0;
 
     const fraction = Math.max(0, Math.min(1, value / 40));
     const angle = fraction * Math.PI;
-    marker.style.setProperty('--marker-x', 50 - 48 * Math.cos(angle) + '%');
-    marker.style.setProperty('--marker-y', 100 - 96 * Math.sin(angle) + '%');
+    marker.setAttribute('cx', 170 - 88 * Math.cos(angle));
+    marker.setAttribute('cy', 140 - 88 * Math.sin(angle));
     return fraction;
   }
 

@@ -96,9 +96,8 @@ function onHomeyReady(Homey) {
       code: weather?.code ?? 0,
       isDay: weather?.day ?? (hour >= 7 && hour < 19),
     });
-    get('weather').hidden = !weather;
     get('weatherSource').hidden = !weather;
-    get('outside').textContent = temp(weather?.temperature);
+    get('outside').textContent = weather ? temp(weather.temperature) : '';
   }
 
   async function refreshWeather() {
@@ -142,7 +141,9 @@ function onHomeyReady(Homey) {
     get('room').textContent = temp(room);
     const arc = get('arc');
     const fraction = renderMarker(get('roomMarker'), room);
-    arc.style.setProperty('--sweep', fraction * 180 + 'deg');
+    arc.setAttribute('visibility', Number.isFinite(room) ? 'visible' : 'hidden');
+    const arcLength = 88 * Math.PI;
+    arc.setAttribute('stroke-dasharray', fraction * arcLength + ' ' + arcLength);
     renderMarker(get('targetMarker'), stove?.target?.current);
     const power = stove?.power;
     get('stove').classList.toggle(
@@ -171,13 +172,14 @@ function onHomeyReady(Homey) {
   }
 
   function renderMarker(marker, value) {
-    marker.hidden = !Number.isFinite(value);
-    if (marker.hidden) return 0;
+    const valid = Number.isFinite(value);
+    marker.setAttribute('visibility', valid ? 'visible' : 'hidden');
+    if (!valid) return 0;
 
     const fraction = Math.max(0, Math.min(1, value / 40));
     const angle = fraction * Math.PI;
-    marker.style.setProperty('--marker-x', 50 - 48 * Math.cos(angle) + '%');
-    marker.style.setProperty('--marker-y', 100 - 96 * Math.sin(angle) + '%');
+    marker.setAttribute('cx', 170 - 88 * Math.cos(angle));
+    marker.setAttribute('cy', 140 - 88 * Math.sin(angle));
     return fraction;
   }
 
