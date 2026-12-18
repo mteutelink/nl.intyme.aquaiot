@@ -3,7 +3,7 @@ function onHomeyReady(Homey) {
   const phrases = nl
     ? {
         title: 'Pelletkachel',
-        controls: 'Kachelinstellingen',
+        controls: 'Bediening',
         fan: 'Ventilator',
         off: 'Uit',
         auto: 'Automatisch',
@@ -28,7 +28,7 @@ function onHomeyReady(Homey) {
       }
     : {
         title: 'Pellet stove',
-        controls: 'Stove settings',
+        controls: 'Controls',
         fan: 'Fan speed',
         off: 'Off',
         auto: 'Automatic',
