@@ -478,7 +478,7 @@ function onHomeyReady(Homey) {
       button.setAttribute('aria-label', stove?.on ? phrases.turnOff : phrases.turnOn);
     }
     const status = stove?.status?.trim() ?? '';
-    const showStatus = stove?.available && status.toLowerCase() !== 'burning';
+    const showStatus = stove?.available && !['burning', 'off', 'uit'].includes(status.toLowerCase());
     get('status').textContent = showStatus ? status : stove ? '' : phrases.empty;
     const notices = [];
     if (stove?.available) {
