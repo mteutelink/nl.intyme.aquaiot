@@ -126,7 +126,10 @@ module.exports = {
     return weatherCache.request;
   },
   async getStoves({homey}) {
-    return devices(homey).map(describe);
+    return {
+      language: homey.i18n.getLanguage() === 'nl' ? 'nl' : 'en',
+      stoves: devices(homey).map(describe),
+    };
   },
   async adjust({homey, body}) {
     const device = devices(homey).find(

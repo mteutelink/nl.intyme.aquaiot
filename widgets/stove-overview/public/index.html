@@ -353,58 +353,59 @@ main:has(#message:not(:empty)) #status {
     </div>
     <script>
 function onHomeyReady(Homey) {
-  const nl = (Homey.getLanguage?.() || navigator.language).startsWith('nl');
-  const phrases = nl
-    ? {
-        title: 'Pelletkachel',
-        controls: 'Bediening',
-        fan: 'Ventilator',
-        off: 'Uit',
-        auto: 'Automatisch',
-        standby: 'Stand-by',
-        modulate: 'Uit · Op laag vermogen doorbranden',
-        autoRestart: 'Aan · Automatisch uitdoven en herstarten',
-        target: 'Gewenste temperatuur',
-        noControls: 'Geen instellingen beschikbaar.',
-        alarm: 'Storing',
-        pelletsEmpty: 'Pellets op',
-        pelletReserve: 'Pelletreserve bereikt',
-        serviceRemaining: 'Onderhoud binnen {hours} uur',
-        serviceDue: 'Onderhoud nodig',
-        online: 'Online',
-        turnOn: 'Kachel aanzetten',
-        turnOff: 'Kachel uitzetten',
-        power: 'Vermogen',
-        offline: 'Onbereikbaar',
-        empty: 'Koppel een kachel in Homey.',
-        failed: 'Instellen mislukt.',
-        readFailed: 'Status ophalen mislukt.',
-      }
-    : {
-        title: 'Pellet stove',
-        controls: 'Controls',
-        fan: 'Fan speed',
-        off: 'Off',
-        auto: 'Automatic',
-        standby: 'Standby',
-        modulate: 'Off · Keep burning at low power',
-        autoRestart: 'On · Stop and restart automatically',
-        target: 'Target temperature',
-        noControls: 'No settings available.',
-        alarm: 'Alarm',
-        pelletsEmpty: 'Out of pellets',
-        pelletReserve: 'Pellet reserve reached',
-        serviceRemaining: 'Service due within {hours} hours',
-        serviceDue: 'Service due',
-        online: 'Online',
-        turnOn: 'Turn stove on',
-        turnOff: 'Turn stove off',
-        power: 'Power',
-        offline: 'Unavailable',
-        empty: 'Pair a stove in Homey.',
-        failed: 'Could not apply change.',
-        readFailed: 'Could not load status.',
-      };
+  let nl, phrases, currentWeather;
+  const translations = {
+    nl: {
+      title: 'Pelletkachel',
+      controls: 'Bediening',
+      fan: 'Ventilator',
+      off: 'Uit',
+      auto: 'Automatisch',
+      standby: 'Stand-by',
+      modulate: 'Uit · Op laag vermogen doorbranden',
+      autoRestart: 'Aan · Automatisch uitdoven en herstarten',
+      target: 'Gewenste temperatuur',
+      noControls: 'Geen instellingen beschikbaar.',
+      alarm: 'Storing',
+      pelletsEmpty: 'Pellets op',
+      pelletReserve: 'Pelletreserve bereikt',
+      serviceRemaining: 'Onderhoud binnen {hours} uur',
+      serviceDue: 'Onderhoud nodig',
+      online: 'Online',
+      turnOn: 'Kachel aanzetten',
+      turnOff: 'Kachel uitzetten',
+      power: 'Vermogen',
+      offline: 'Onbereikbaar',
+      empty: 'Koppel een kachel in Homey.',
+      failed: 'Instellen mislukt.',
+      readFailed: 'Status ophalen mislukt.',
+    },
+    en: {
+      title: 'Pellet stove',
+      controls: 'Controls',
+      fan: 'Fan speed',
+      off: 'Off',
+      auto: 'Automatic',
+      standby: 'Standby',
+      modulate: 'Off · Keep burning at low power',
+      autoRestart: 'On · Stop and restart automatically',
+      target: 'Target temperature',
+      noControls: 'No settings available.',
+      alarm: 'Alarm',
+      pelletsEmpty: 'Out of pellets',
+      pelletReserve: 'Pellet reserve reached',
+      serviceRemaining: 'Service due within {hours} hours',
+      serviceDue: 'Service due',
+      online: 'Online',
+      turnOn: 'Turn stove on',
+      turnOff: 'Turn stove off',
+      power: 'Power',
+      offline: 'Unavailable',
+      empty: 'Pair a stove in Homey.',
+      failed: 'Could not apply change.',
+      readFailed: 'Could not load status.',
+    },
+  };
 
   const get = id => document.getElementById(id);
 
@@ -413,27 +414,35 @@ function onHomeyReady(Homey) {
     busy = false,
     loading = false;
   let lastHeight = 0;
-  get('name').textContent = phrases.title;
-  get('powerLabel').textContent = phrases.power;
-  get('controlsLabel').textContent = phrases.controls;
-  get('targetLabel').textContent = phrases.target;
-  get('fanLabel').textContent = phrases.fan;
-  get('standbyLabel').textContent = phrases.standby;
   const standbySelect = get('standby');
-  standbySelect.replaceChildren(
-    new Option(phrases.modulate, 'modulate'),
-    new Option(phrases.autoRestart, 'auto_restart'),
-  );
-  get('controlsEmpty').textContent = phrases.noControls;
-  get('up').setAttribute(
-    'aria-label',
-    nl ? 'Vermogen verhogen' : 'Increase power',
-  );
-  get('down').setAttribute(
-    'aria-label',
-    nl ? 'Vermogen verlagen' : 'Decrease power',
-  );
-  selector.setAttribute('aria-label', phrases.title);
+  function setLanguage(language) {
+    if (nl === (language === 'nl')) return;
+    nl = language === 'nl';
+    phrases = nl ? translations.nl : translations.en;
+    delete get('target').dataset.range;
+    delete get('fan').dataset.range;
+    get('name').textContent = phrases.title;
+    get('powerLabel').textContent = phrases.power;
+    get('controlsLabel').textContent = phrases.controls;
+    get('targetLabel').textContent = phrases.target;
+    get('fanLabel').textContent = phrases.fan;
+    get('standbyLabel').textContent = phrases.standby;
+    standbySelect.replaceChildren(
+      new Option(phrases.modulate, 'modulate'),
+      new Option(phrases.autoRestart, 'auto_restart'),
+    );
+    get('controlsEmpty').textContent = phrases.noControls;
+    get('up').setAttribute(
+      'aria-label',
+      nl ? 'Vermogen verhogen' : 'Increase power',
+    );
+    get('down').setAttribute(
+      'aria-label',
+      nl ? 'Vermogen verlagen' : 'Decrease power',
+    );
+    selector.setAttribute('aria-label', phrases.title);
+    renderWeather(currentWeather);
+  }
 
   const selectedStove = () =>
     stoves.find(stove => stove.id === selector.value) || stoves[0];
@@ -443,6 +452,7 @@ function onHomeyReady(Homey) {
   const temp = value => (Number.isFinite(value) ? format(value) + ' °C' : '—');
 
   function renderWeather(weather) {
+    currentWeather = weather;
     const hour = new Date().getHours();
     const sky = get('sky');
     sky.replaceChildren();
@@ -627,14 +637,16 @@ function onHomeyReady(Homey) {
       const updated = await Homey.api('GET', '/', {});
       if (busy) return;
       const selected = selector.value;
-      stoves = updated;
+      const hadReadError = get('message').textContent === phrases.readFailed;
+      if (!Array.isArray(updated)) setLanguage(updated.language);
+      stoves = Array.isArray(updated) ? updated : updated.stoves;
       selector.replaceChildren(
         ...stoves.map(stove => new Option(stove.name, stove.id)),
       );
       if (stoves.some(stove => stove.id === selected))
         selector.value = selected;
       selector.hidden = stoves.length < 2;
-      if (get('message').textContent === phrases.readFailed)
+      if (hadReadError)
         get('message').textContent = '';
       render();
     } catch {
@@ -656,12 +668,13 @@ function onHomeyReady(Homey) {
   };
   get('target').onchange = event => selectSetting('target', event.target.value);
   get('controls').addEventListener('toggle', updateHeight);
+  setLanguage('en');
   lastHeight = widgetHeight();
   Homey.ready({height: lastHeight});
   if (typeof ResizeObserver === 'function') {
     new ResizeObserver(updateHeight).observe(get('widget'));
   }
-  renderWeather(null);
+
   refreshWeather();
   setInterval(refreshWeather, 60_000);
   refresh();
