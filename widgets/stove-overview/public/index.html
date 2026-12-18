@@ -126,10 +126,20 @@ main {
 
 #weatherSource {
   position: absolute;
-  bottom: 4px;
-  right: 8px;
-  color: #dce8f8;
+  bottom: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  height: 16%;
+  padding: 0 7px 3px;
+  color: #dbe7ff;
   font-size: 10px;
+  line-height: 1.2;
+  touch-action: manipulation;
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 [hidden] {
@@ -352,6 +362,18 @@ main:has(#message:not(:empty)) #status {
       </details>
     </div>
     <script>
+function bindWeatherLink(link, homey) {
+  link.addEventListener('click', async event => {
+    if (typeof homey.popup !== 'function') return;
+    event.preventDefault();
+    try {
+      await homey.popup(link.href);
+    } catch {
+      window.open(link.href, '_blank', 'noopener,noreferrer');
+    }
+  });
+}
+
 function onHomeyReady(Homey) {
   let nl, phrases, currentWeather;
   const translations = {
@@ -409,6 +431,7 @@ function onHomeyReady(Homey) {
 
   const get = id => document.getElementById(id);
 
+  bindWeatherLink(get('weatherSource'), Homey);
   const selector = get('device');
   let stoves = [],
     busy = false,

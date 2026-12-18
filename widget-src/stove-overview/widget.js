@@ -1,3 +1,15 @@
+function bindWeatherLink(link, homey) {
+  link.addEventListener('click', async event => {
+    if (typeof homey.popup !== 'function') return;
+    event.preventDefault();
+    try {
+      await homey.popup(link.href);
+    } catch {
+      window.open(link.href, '_blank', 'noopener,noreferrer');
+    }
+  });
+}
+
 function onHomeyReady(Homey) {
   let nl, phrases, currentWeather;
   const translations = {
@@ -55,6 +67,7 @@ function onHomeyReady(Homey) {
 
   const get = id => document.getElementById(id);
 
+  bindWeatherLink(get('weatherSource'), Homey);
   const selector = get('device');
   let stoves = [],
     busy = false,
