@@ -172,7 +172,9 @@ button:disabled {
   position: absolute;
   top: 1%;
   left: 2.5%;
-  width: 22.275%;
+  /* The visible part of the 500 × 350 photo is 150 px wide. */
+  width: auto;
+  aspect-ratio: 150 / 350;
   height: 49.5%;
   touch-action: manipulation;
   padding: 0;
@@ -194,13 +196,14 @@ button:disabled {
 .stove-glow.is-on {
   filter: drop-shadow(0 0 8px #ffaa59) drop-shadow(0 0 14px #f07b3980);
 }
-/* The visible stove occupies the middle 30% of the PNG. */
+/* Center the original photo and the unlit window mask on the same axis. */
 .stove,
 .stove-glow:not(.is-on)::after {
   position: absolute;
   top: 0;
-  left: -109%;
-  width: 318%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
   max-width: none;
   height: 100%;
   pointer-events: none;
@@ -210,6 +213,7 @@ button:disabled {
 }
 .stove-glow:not(.is-on)::after {
   content: '';
+  aspect-ratio: 500 / 350;
   clip-path: polygon(39% 25%, 50% 25%, 50% 59%, 39% 56%);
   background: linear-gradient(132deg, #30302d, #141413 55%, #242421);
   pointer-events: none;
