@@ -117,17 +117,12 @@ main {
   color: #ffba7d;
 }
 
-#radarSource,
 #weatherSource {
   position: absolute;
   bottom: 4px;
   right: 8px;
   color: #dce8f8;
   font-size: 10px;
-}
-
-#radarSource {
-  bottom: 17px;
 }
 
 [hidden] {

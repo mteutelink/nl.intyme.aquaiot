@@ -103,10 +103,9 @@ function onHomeyReady(Homey) {
     const sky = get('sky');
     sky.replaceChildren();
     paintWeather(sky, {
-      code: weather?.code ?? 0,
+      code: weather?.code ?? -1,
       isDay: weather?.isDay ?? (hour >= 7 && hour < 19),
     });
-    get('radarSource').hidden = !weather?.radar;
     get('weatherSource').hidden = !weather;
     get('outside').textContent = weather ? temp(weather.temperature) : '';
   }

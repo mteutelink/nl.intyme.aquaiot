@@ -124,17 +124,12 @@ main {
   color: #ffba7d;
 }
 
-#radarSource,
 #weatherSource {
   position: absolute;
   bottom: 4px;
   right: 8px;
   color: #dce8f8;
   font-size: 10px;
-}
-
-#radarSource {
-  bottom: 17px;
 }
 
 [hidden] {
@@ -334,8 +329,7 @@ main:has(#message:not(:empty)) #status {
         </button>
         <div id="status"></div>
         <p id="message" role="status"></p>
-        <a id="radarSource" href="https://www.buienradar.nl/" target="_blank" rel="noopener noreferrer" hidden>Buienradar.nl</a>
-        <a id="weatherSource" href="https://open-meteo.com/" target="_blank" rel="noopener" hidden>Open-Meteo</a>
+        <a id="weatherSource" href="https://www.buienradar.nl/" target="_blank" rel="noopener" hidden>Buienradar.nl</a>
       </main>
       <p id="notices" role="status" hidden></p>
       <details id="controls">
@@ -463,10 +457,9 @@ function onHomeyReady(Homey) {
     const sky = get('sky');
     sky.replaceChildren();
     paintWeather(sky, {
-      code: weather?.code ?? 0,
+      code: weather?.code ?? -1,
       isDay: weather?.isDay ?? (hour >= 7 && hour < 19),
     });
-    get('radarSource').hidden = !weather?.radar;
     get('weatherSource').hidden = !weather;
     get('outside').textContent = weather ? temp(weather.temperature) : '';
   }
