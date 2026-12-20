@@ -52,3 +52,50 @@ test('missing readings do not become zero', async t => {
     temperature: null, code: null, isDay: null, radarUsed: false,
   });
 });
+
+test('real HTTP transport reads local Homey with SDK get unavailable', async t => {
+  const http = require('node:http');
+  const server = http.createServer((req, res) => {
+    res.setHeader('content-type', 'application/json');
+    if (req.headers.authorization !== 'Bearer test-only' || req.headers['x-homey-id'] !== 'test') {
+      res.writeHead(401);
+      return res.end('{}');
+    }
+    const path = decodeURIComponent(req.url);
+    if (path === '/api/manager/weather/weather')
+      return res.end(JSON.stringify({result: {current: {temperature: {value: '5.4'}, weather: [{main: 'Partly Cloudy'}]}}}));
+    res.end('null');
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => server.close());
+  const homey = {
+    api: {
+      getOwnerApiToken: () => 'test-only',
+      getLocalUrl: () => 'http://127.0.0.1:' + server.address().port,
+    },
+    cloud: {getHomeyId: () => 'test'},
+  };
+  const result = await require('../lib/widget-conditions').conditions(homey);
+  assert.equal(result.temperature, 5.4);
+  assert.equal(result.code, 2);
+});
+
+test('weather state supplies missing fields without replacing a valid zero', async () => {
+  const homey = {api: {get: async path => {
+    if (path === '/manager/weather/weather') return {temperature: 0};
+    if (path === '/manager/weather/state') return {temperature: 7, state: 'Mist'};
+    return null;
+  }}};
+  const result = await require('../lib/widget-conditions').conditions(homey);
+  assert.equal(result.temperature, 0);
+  assert.equal(result.code, 45);
+});
+
+test('an unavailable API leaves a diagnostic without leaking credentials', async () => {
+  delete require.cache[require.resolve('../lib/widget-conditions')];
+  const logs = [];
+  const homey = {app: {log: m => logs.push(m)}, api: {get: async () => {throw Error('private');}}};
+  await require('../lib/widget-conditions').conditions(homey);
+  assert.match(logs[0], /temperature=missing/);
+  assert.doesNotMatch(logs[0], /private/);
+});
