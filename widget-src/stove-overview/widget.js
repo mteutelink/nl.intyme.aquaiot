@@ -395,7 +395,7 @@ function paintWeather(svg, w) {
         });
     } else draw(svg, 'circle', {cx: 264, cy: 25, r: 14, fill: '#ffe2a1'});
   }
-  if (cloud || fog || snow || rain) {
+  if (cloud || snow || rain) {
     const g = draw(svg, 'g', {
       class: 'weather-cloud',
       fill: '#b9c9dc',
@@ -405,14 +405,24 @@ function paintWeather(svg, w) {
       d: 'M-25 43Q-5 24 18 32Q31 4 58 22Q83 13 96 37Q123 35 135 57H-25Z M177 25Q193 7 211 18Q233 -6 261 18Q287 11 301 29Q330 21 355 44V53H177Z',
     });
   }
-  if (fog)
-    for (let y = 35; y < 145; y += 28)
-      draw(svg, 'path', {
-        d: 'M0 ' + y + ' H340',
-        stroke: '#dbe2ea',
-        opacity: 0.15,
-        'stroke-width': 12,
+  if (fog) {
+    const mist = draw(defs, 'radialGradient', {id: id + '-mist'});
+    for (const [offset, opacity] of [['0%', 1], ['55%', 0.4], ['100%', 0]]) {
+      draw(mist, 'stop', {
+        offset,
+        'stop-color': '#dbe6f2',
+        'stop-opacity': opacity,
       });
+    }
+    const haze = draw(svg, 'g', {
+      class: 'weather-fog',
+      fill: 'url(#' + id + '-mist)',
+      opacity: night ? 0.18 : 0.12,
+    });
+    draw(haze, 'ellipse', {cx: 62, cy: 42, rx: 175, ry: 57});
+    draw(haze, 'ellipse', {cx: 303, cy: 66, rx: 148, ry: 54});
+    draw(haze, 'ellipse', {cx: 89, cy: 129, rx: 185, ry: 49, opacity: 0.48});
+  }
   if (snow || rain) {
     const g = draw(svg, 'g', {
       class: snow ? 'weather-snow' : 'weather-rain',

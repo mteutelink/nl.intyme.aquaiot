@@ -36,6 +36,10 @@ main {
   animation: weather-drift 20s ease-in-out infinite alternate;
 }
 
+.weather-fog {
+  animation: weather-drift 45s ease-in-out infinite alternate;
+}
+
 .weather-snow {
   animation: weather-snowfall 6s linear infinite;
 }
@@ -60,6 +64,7 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .weather-cloud,
+  .weather-fog,
   .weather-snow,
   .weather-rain {
     animation: none;
