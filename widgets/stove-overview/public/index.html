@@ -44,22 +44,23 @@ main {
 }
 
 .weather-fog {
-  animation: fog-drift 24s ease-in-out infinite alternate;
+  animation: fog-drift 32s linear infinite;
 }
 
 .fog-layer-1 {
-  animation-duration: 33s;
-  animation-direction: alternate-reverse;
+  animation-duration: 44s;
+  animation-direction: reverse;
+  animation-delay: -12s;
 }
 
 .fog-layer-2 {
-  animation-duration: 19s;
-  animation-delay: -9s;
+  animation-duration: 26s;
+  animation-delay: -6s;
 }
 
 @keyframes fog-drift {
-  from { transform: translate(-12px, 1px); }
-  to { transform: translate(12px, -2px); }
+  from { transform: translateX(0); }
+  to { transform: translateX(-340px); }
 }
 
 .weather-snow {
@@ -498,11 +499,15 @@ function onHomeyReady(Homey) {
     currentWeather = weather;
     const hour = new Date().getHours();
     const sky = get('sky');
-    sky.replaceChildren();
-    paintWeather(sky, {
-      code: weather?.code ?? -1,
-      isDay: weather?.isDay ?? (hour >= 7 && hour < 19),
-    });
+    const code = weather?.code ?? -1;
+    const isDay = weather?.isDay ?? (hour >= 7 && hour < 19);
+    const scene = code + ':' + isDay;
+    // Keep the animation running when only the temperature changes.
+    if (sky.dataset.scene !== scene) {
+      sky.dataset.scene = scene;
+      sky.replaceChildren();
+      paintWeather(sky, {code, isDay});
+    }
     get('weatherSource').hidden = !weather;
     get('outside').textContent = weather ? temp(weather.temperature) : '';
   }
@@ -790,27 +795,33 @@ function paintWeather(svg, w) {
     });
   }
   if (fog) {
-    // Uneven, tapered wisps below the clouds leave the centre of the dial clear.
+    // Repeat each drifting layer one viewBox width apart for a seamless loop.
     const blur = draw(defs, 'filter', {
-      id: id + '-mist', x: '-15%', y: '-80%', width: '130%', height: '260%',
+      id: id + '-mist', x: '-10%', y: '-25%', width: '120%', height: '150%',
     });
     draw(blur, 'feGaussianBlur', {stdDeviation: '4 2.4'});
     const layers = [
-      'M-30 76 Q5 74 24 65 T66 65 Q85 59 101 66 T153 71 Q123 81 87 76 T24 82 Z ' +
-      'M202 89 Q230 90 255 78 T296 76 Q318 66 367 79 Q326 76 307 84 T260 87 Q235 94 202 89Z',
-      'M-27 100 Q4 101 27 91 T69 92 Q87 90 115 99 Q80 96 62 102 T-27 100Z ' +
-      'M191 62 Q221 60 243 51 T285 54 Q307 50 326 58 Q292 57 272 63 T191 62Z',
-      'M-25 145 Q13 142 44 131 T91 130 Q111 125 142 137 Q115 134 88 141 T-25 145Z ' +
-      'M202 128 Q227 127 251 119 T294 119 Q319 114 366 128 Q333 124 302 131 T202 128Z',
+      'M-16 21 Q22 17 42 9 T83 9 Q109 2 152 14 Q116 11 89 18 T-16 21Z ' +
+      'M155 40 Q190 35 210 27 T252 27 Q272 19 317 32 Q283 29 254 38 T155 40Z ' +
+      'M16 83 Q53 79 74 68 T116 69 Q135 61 176 74 Q150 71 116 80 T16 83Z',
+      'M38 52 Q69 50 99 39 T143 40 Q164 34 196 47 Q154 44 131 53 T38 52Z ' +
+      'M181 86 Q217 82 245 70 T287 70 Q314 61 355 76 Q327 72 292 82 T181 86Z ' +
+      'M-12 121 Q16 116 49 103 T95 105 Q112 99 149 112 Q124 109 88 118 T-12 121Z',
+      'M163 116 Q197 111 216 101 T265 101 Q282 97 322 107 Q294 104 258 115 T163 116Z ' +
+      'M-24 150 Q13 147 44 136 T91 135 Q111 130 142 142 Q115 139 88 146 T-24 150Z ' +
+      'M151 167 Q187 164 212 151 T266 151 Q285 145 325 159 Q290 155 262 164 T151 167Z',
     ];
     layers.forEach((d, index) => {
       const layer = draw(svg, 'g', {class: 'weather-fog fog-layer-' + index});
-      draw(layer, 'path', {
-        d,
-        filter: 'url(#' + id + '-mist)',
-        fill: '#e1ecf6',
-        opacity: (night ? 0.32 : 0.26) - index * 0.045,
-      });
+      for (const x of [-340, 0, 340, 680]) {
+        draw(layer, 'path', {
+          d,
+          transform: 'translate(' + x + ' 0)',
+          filter: 'url(#' + id + '-mist)',
+          fill: '#e1ecf6',
+          opacity: (night ? 0.3 : 0.24) - index * 0.035,
+        });
+      }
     });
   }
   if (snow || rain) {

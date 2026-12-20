@@ -37,22 +37,23 @@ main {
 }
 
 .weather-fog {
-  animation: fog-drift 24s ease-in-out infinite alternate;
+  animation: fog-drift 32s linear infinite;
 }
 
 .fog-layer-1 {
-  animation-duration: 33s;
-  animation-direction: alternate-reverse;
+  animation-duration: 44s;
+  animation-direction: reverse;
+  animation-delay: -12s;
 }
 
 .fog-layer-2 {
-  animation-duration: 19s;
-  animation-delay: -9s;
+  animation-duration: 26s;
+  animation-delay: -6s;
 }
 
 @keyframes fog-drift {
-  from { transform: translate(-12px, 1px); }
-  to { transform: translate(12px, -2px); }
+  from { transform: translateX(0); }
+  to { transform: translateX(-340px); }
 }
 
 .weather-snow {
