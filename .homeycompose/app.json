@@ -19,6 +19,7 @@
   ],
   "permissions": [
     "homey:manager:geolocation",
+    "homey:manager:api",
     "homey:wireless:ble"
   ],
   "author": {

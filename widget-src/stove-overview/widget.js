@@ -119,7 +119,7 @@ function onHomeyReady(Homey) {
       code: weather?.code ?? -1,
       isDay: weather?.isDay ?? (hour >= 7 && hour < 19),
     });
-    get('weatherSource').hidden = !weather;
+    get('weatherSource').hidden = !Number.isFinite(weather?.code);
     get('outside').textContent = weather ? temp(weather.temperature) : '';
   }
 
