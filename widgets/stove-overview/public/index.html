@@ -44,7 +44,22 @@ main {
 }
 
 .weather-fog {
-  animation: weather-drift 45s ease-in-out infinite alternate;
+  animation: fog-drift 24s ease-in-out infinite alternate;
+}
+
+.fog-layer-1 {
+  animation-duration: 33s;
+  animation-direction: alternate-reverse;
+}
+
+.fog-layer-2 {
+  animation-duration: 19s;
+  animation-delay: -9s;
+}
+
+@keyframes fog-drift {
+  from { transform: translate(-12px, 1px); }
+  to { transform: translate(12px, -2px); }
 }
 
 .weather-snow {
@@ -764,7 +779,7 @@ function paintWeather(svg, w) {
         });
     } else draw(svg, 'circle', {cx: 264, cy: 25, r: 14, fill: '#ffe2a1'});
   }
-  if (cloud || snow || rain) {
+  if (cloud || fog || snow || rain) {
     const g = draw(svg, 'g', {
       class: 'weather-cloud',
       fill: '#b9c9dc',
@@ -775,22 +790,28 @@ function paintWeather(svg, w) {
     });
   }
   if (fog) {
-    const mist = draw(defs, 'radialGradient', {id: id + '-mist'});
-    for (const [offset, opacity] of [['0%', 1], ['55%', 0.4], ['100%', 0]]) {
-      draw(mist, 'stop', {
-        offset,
-        'stop-color': '#dbe6f2',
-        'stop-opacity': opacity,
-      });
-    }
-    const haze = draw(svg, 'g', {
-      class: 'weather-fog',
-      fill: 'url(#' + id + '-mist)',
-      opacity: night ? 0.18 : 0.12,
+    // Uneven, tapered wisps below the clouds leave the centre of the dial clear.
+    const blur = draw(defs, 'filter', {
+      id: id + '-mist', x: '-15%', y: '-80%', width: '130%', height: '260%',
     });
-    draw(haze, 'ellipse', {cx: 62, cy: 42, rx: 175, ry: 57});
-    draw(haze, 'ellipse', {cx: 303, cy: 66, rx: 148, ry: 54});
-    draw(haze, 'ellipse', {cx: 89, cy: 129, rx: 185, ry: 49, opacity: 0.48});
+    draw(blur, 'feGaussianBlur', {stdDeviation: '4 2.4'});
+    const layers = [
+      'M-30 76 Q5 74 24 65 T66 65 Q85 59 101 66 T153 71 Q123 81 87 76 T24 82 Z ' +
+      'M202 89 Q230 90 255 78 T296 76 Q318 66 367 79 Q326 76 307 84 T260 87 Q235 94 202 89Z',
+      'M-27 100 Q4 101 27 91 T69 92 Q87 90 115 99 Q80 96 62 102 T-27 100Z ' +
+      'M191 62 Q221 60 243 51 T285 54 Q307 50 326 58 Q292 57 272 63 T191 62Z',
+      'M-25 145 Q13 142 44 131 T91 130 Q111 125 142 137 Q115 134 88 141 T-25 145Z ' +
+      'M202 128 Q227 127 251 119 T294 119 Q319 114 366 128 Q333 124 302 131 T202 128Z',
+    ];
+    layers.forEach((d, index) => {
+      const layer = draw(svg, 'g', {class: 'weather-fog fog-layer-' + index});
+      draw(layer, 'path', {
+        d,
+        filter: 'url(#' + id + '-mist)',
+        fill: '#e1ecf6',
+        opacity: (night ? 0.32 : 0.26) - index * 0.045,
+      });
+    });
   }
   if (snow || rain) {
     const g = draw(svg, 'g', {
