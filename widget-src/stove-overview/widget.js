@@ -120,10 +120,7 @@ function onHomeyReady(Homey) {
       isDay: weather?.isDay ?? (hour >= 7 && hour < 19),
     });
     get('weatherSource').hidden = !weather?.radarUsed;
-    const outside = weather?.temperature;
-    get('outside').textContent = Number.isFinite(outside)
-      ? temp(Math.round(outside * 10) / 10)
-      : weather ? '—' : '';
+    get('outside').textContent = weather ? temp(weather.temperature) : '';
   }
 
   async function refreshWeather() {
@@ -385,18 +382,18 @@ function paintWeather(svg, w) {
   if (clear || c === 1 || c === 2) {
     if (night) {
       draw(svg, 'path', {
-        d: 'M201 7 A16 16 0 1 0 217 31 A15 15 0 0 1 201 7',
+        d: 'M266 9 A16 16 0 1 0 282 33 A15 15 0 0 1 266 9',
         fill: '#c6d9fc',
       });
       for (let i = 0; i < 16; i++)
         draw(svg, 'circle', {
-          cx: (i * 83) % 180,
+          cx: (i * 83) % 340,
           cy: (i * 29) % 85,
           r: i % 3 === 0 ? 1.4 : 0.7,
           fill: '#dbe7ff',
           opacity: 0.65,
         });
-    } else draw(svg, 'circle', {cx: 199, cy: 23, r: 14, fill: '#ffe2a1'});
+    } else draw(svg, 'circle', {cx: 264, cy: 25, r: 14, fill: '#ffe2a1'});
   }
   if (cloud || fog || snow || rain) {
     const g = draw(svg, 'g', {
