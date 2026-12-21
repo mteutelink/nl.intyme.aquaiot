@@ -36,6 +36,23 @@ main {
   animation: weather-drift 20s ease-in-out infinite alternate;
 }
 
+.weather-fog {
+  animation: fog-drift 32s linear infinite;
+}
+.fog-layer-1 {
+  animation-direction: reverse;
+  animation-duration: 44s;
+  animation-delay: -12s;
+}
+.fog-layer-2 {
+  animation-duration: 26s;
+  animation-delay: -6s;
+}
+@keyframes fog-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-340px); }
+}
+
 .weather-snow {
   animation: weather-snowfall 6s linear infinite;
 }
@@ -60,6 +77,7 @@ main {
 
 @media (prefers-reduced-motion: reduce) {
   .weather-cloud,
+  .weather-fog,
   .weather-snow,
   .weather-rain {
     animation: none;

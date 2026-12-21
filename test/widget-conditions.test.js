@@ -11,6 +11,7 @@ async function simulate(t, state, rain, tags = {}) {
       if (!state) throw Error('unavailable');
       return {current: {temperature: 5.4, state, isDay: false}};
     }
+    if (path === "/manager/devices/device") return tags.devices;
     const name = decodeURIComponent(path.split('/').at(-2)).replace('homey:manager:', '');
     return tags[name];
   }};
@@ -99,3 +100,22 @@ test('an unavailable API leaves a diagnostic without leaking credentials', async
   assert.match(logs[0], /temperature=missing/);
   assert.doesNotMatch(logs[0], /private/);
 });
+
+for (const [recap, sight, age, rain, expected] of [
+  ['Mist', 375, 10, '000', 45], ['Bewolkt', 375, 10, null, 45],
+  ['Mist', 375, 35, '000', 3], ['Bewolkt', 1000, 10, '000', 3],
+  ['Mist', 375, 10, '120', 61], ['Regen', 350, 10, '000', 3],
+]) {
+  test('KNMI ' + [recap, sight, age, rain].join(' '), async t => {
+    const time = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Amsterdam', dateStyle: 'short', timeStyle: 'medium',
+    }).format(Date.now() - age * 60000).replaceAll('/', '-').replace(',', '');
+    const devices = {station: {
+      id: 'station', driverId: 'homey:app:nl.lrvdlinden.knmi-weerwaarschuwing:knmi',
+      capabilitiesObj: {time: {value: time}, recap: {value: recap}, sight: {value: sight}},
+    }};
+    const result = await simulate(t, 'Overcast', rain, {devices});
+    assert.equal(result.code, expected);
+    assert.equal(result.temperature, 5.4);
+  });
+}

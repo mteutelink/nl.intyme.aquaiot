@@ -405,14 +405,27 @@ function paintWeather(svg, w) {
       d: 'M-25 43Q-5 24 18 32Q31 4 58 22Q83 13 96 37Q123 35 135 57H-25Z M177 25Q193 7 211 18Q233 -6 261 18Q287 11 301 29Q330 21 355 44V53H177Z',
     });
   }
-  if (fog)
-    for (let y = 35; y < 145; y += 28)
-      draw(svg, 'path', {
-        d: 'M0 ' + y + ' H340',
-        stroke: '#dbe2ea',
-        opacity: 0.15,
-        'stroke-width': 12,
-      });
+  if (fog) {
+    const blur = draw(defs, 'filter', {
+      id: id + '-mist', x: '-15%', y: '-100%', width: '130%', height: '300%',
+    });
+    draw(blur, 'feGaussianBlur', {stdDeviation: '5 2.5'});
+    // Keep the drifting banks above the stove controls.
+    const banks = [
+      'M-10 18 Q47 1 97 14 T180 12 Q116 34 -10 18Z',
+      'M80 43 Q143 24 198 38 T302 34 Q222 55 80 43Z',
+      'M-25 64 Q60 44 108 57 T231 54 Q131 74 -25 64Z',
+    ];
+    banks.forEach((d, index) => {
+      const layer = draw(svg, 'g', {class: 'weather-fog fog-layer-' + index});
+      for (const x of [-340, 0, 340, 680]) {
+        draw(layer, 'path', {
+          d, transform: 'translate(' + x + ' 0)', filter: 'url(#' + id + '-mist)',
+          fill: '#e1ecf6', opacity: night ? 0.32 : 0.29,
+        });
+      }
+    });
+  }
   if (snow || rain) {
     const g = draw(svg, 'g', {
       class: snow ? 'weather-snow' : 'weather-rain',
